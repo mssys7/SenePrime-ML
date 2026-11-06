@@ -23,6 +23,12 @@ async function startServer() {
   app.use(express.json());
 
   // API Routes
+  app.get("/api/maps-key", (_, res) => {
+    res.json({
+      apiKey: process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || ""
+    });
+  });
+
   app.post("/api/gemini/feasibility", async (req, res) => {
     try {
       const { projectName, category, location, cost, expectedRoi } = req.body;

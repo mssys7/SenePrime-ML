@@ -17,13 +17,13 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
     return (
       <button
         onClick={install}
-        className={`bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 ${
-          compact ? 'px-2.5 py-1.5' : 'px-3.5 py-2'
+        className={`bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-xs transition-all flex items-center justify-center gap-1.5 ${
+          compact ? 'p-1.5 sm:px-2.5 sm:py-1.5' : 'px-3.5 py-2'
         }`}
         title="Installer l'application SenePrime ML sur votre écran d'accueil"
       >
         <Download className="w-3.5 h-3.5 shrink-0" />
-        <span className="whitespace-nowrap">Installer l'App</span>
+        <span className={compact ? 'hidden sm:inline whitespace-nowrap' : 'whitespace-nowrap'}>Installer l'App</span>
       </button>
     );
   }
@@ -34,13 +34,13 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
       <>
         <button
           onClick={() => setShowIOSGuide(true)}
-          className={`bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 ${
-            compact ? 'px-2 py-1.5' : 'px-3 py-2'
+          className={`bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            compact ? 'p-1.5 sm:px-2 sm:py-1.5' : 'px-3 py-2'
           }`}
           title="Installer sur iPhone ou iPad"
         >
           <Smartphone className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
-          <span className="whitespace-nowrap">Installer sur iOS</span>
+          <span className={compact ? 'hidden sm:inline whitespace-nowrap' : 'whitespace-nowrap'}>Installer sur iOS</span>
         </button>
 
         {showIOSGuide && (
@@ -102,13 +102,13 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
     <>
       <button
         onClick={() => setShowDesktopGuide(true)}
-        className={`bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 ${
-          compact ? 'px-2 py-1.5' : 'px-3 py-2'
+        className={`bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+          compact ? 'p-1.5 sm:px-2.5 sm:py-1.5' : 'px-3 py-2'
         }`}
         title="Installer l'application SenePrime ML"
       >
         <Download className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
-        <span className="whitespace-nowrap">Installer</span>
+        <span className={compact ? 'hidden sm:inline whitespace-nowrap' : 'whitespace-nowrap'}>Installer</span>
       </button>
 
       {showDesktopGuide && (

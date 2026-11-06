@@ -3,16 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Sprout, TrendingUp, MapPin, MessageSquare, FileText, ShieldCheck, 
   DollarSign, Users, Award, CheckCircle2, Clock, Send, 
   ChevronRight, AlertCircle, RefreshCw, BarChart3, Building2, Globe, Phone, Mail,
   Zap, Lock, Eye, Star, Heart, ShieldAlert, PlusCircle, Settings, UserCheck, Camera, Upload,
-  Repeat, ShoppingBag, CloudSun, HandCoins, ArrowLeft, Download
+  Repeat, ShoppingBag, CloudSun, HandCoins, ArrowLeft, Download, HelpCircle, Scale, Umbrella, Coins,
+  Smartphone, MessageCircle
 } from 'lucide-react';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { GpsTerrainMap } from './components/GpsTerrainMap';
 
 interface Milestone {
   title: string;
@@ -245,12 +247,32 @@ const INITIAL_SHOP_ITEMS: ShopItem[] = [
 export default function App() {
   const [activeTab, setActiveTab] = useState<'concept' | 'discover' | 'portfolio' | 'map' | 'chat' | 'compliance' | 'admin' | 'diaspora' | 'secondary' | 'takaful' | 'shop' | 'profile' | 'tontine'>('concept');
   const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
+
+  const activeTabRef = useRef<HTMLButtonElement>(null);
+  const navScrollRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (activeTabRef.current && navScrollRef.current) {
+      activeTabRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'center'
+      });
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    const handleQuota = () => setGmpQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuota);
+    return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
+  }, []);
 
   // User Authentication & Profile Verification State
   const [userRole, setUserRole] = useState<'Investisseur' | 'Promoteur'>('Investisseur');
   const [userName, setUserName] = useState('Mamadou Coulibaly');
   const [userEmail, setUserEmail] = useState('mamadou.c@invest.ml');
-  const [userPhone, setUserPhone] = useState('+223 76 12 34 56');
+  const [userPhone, setUserPhone] = useState('+33 6 12 34 56 78');
   const [userEntity, setUserEntity] = useState('Particulier / Diaspora Paris');
   const [userDocId, setUserDocId] = useState('CNI-ML-8941028');
   const [userDocRccm, setUserDocRccm] = useState('MA-BKO-2024-A-412');
@@ -260,7 +282,24 @@ export default function App() {
   const [emergencyPhone, setEmergencyPhone] = useState('+223 66 55 44 33');
   const [profileSuccessMsg, setProfileSuccessMsg] = useState('');
 
-  // List of platform users for Super Admin review
+  // Diaspora Phone Verification States (WhatsApp / SMS OTP)
+  const [userPhoneVerified, setUserPhoneVerified] = useState<boolean>(true);
+  const [userPhoneCountry, setUserPhoneCountry] = useState<string>('France (+33)');
+  const [userPhoneVerifiedMethod, setUserPhoneVerifiedMethod] = useState<string>('WhatsApp Business OTP');
+  const [userPhoneVerifiedAt, setUserPhoneVerifiedAt] = useState<string>('06/11/2026');
+  
+  // Phone Verification Modal State
+  const [phoneOtpModalOpen, setPhoneOtpModalOpen] = useState(false);
+  const [phoneVerifyCountryCode, setPhoneVerifyCountryCode] = useState('+33');
+  const [phoneVerifyNumberInput, setPhoneVerifyNumberInput] = useState('6 12 34 56 78');
+  const [phoneVerifyChannel, setPhoneVerifyChannel] = useState<'whatsapp' | 'sms'>('whatsapp');
+  const [phoneVerifyStep, setPhoneVerifyStep] = useState<'input' | 'otp_sent'>('input');
+  const [phoneGeneratedOtp, setPhoneGeneratedOtp] = useState('584-291');
+  const [phoneOtpInput, setPhoneOtpInput] = useState('');
+  const [phoneOtpError, setPhoneOtpError] = useState('');
+  const [phoneOtpSuccess, setPhoneOtpSuccess] = useState('');
+
+  // List of platform users for Super Admin review with Diaspora Phone Status
   const [platformUsers, setPlatformUsers] = useState<Array<{
     id: string;
     name: string;
@@ -268,12 +307,18 @@ export default function App() {
     email: string;
     entity: string;
     docNumber: string;
+    phone: string;
+    phoneVerified: boolean;
+    phoneCountry: string;
+    phoneMethod: string;
     status: 'Vérifié & Approuvé' | 'En attente de vérification';
     date: string;
   }>>([
-    { id: 'usr-1', name: 'Mamadou Coulibaly', role: 'Investisseur', email: 'mamadou.c@invest.ml', entity: 'Diaspora Paris', docNumber: 'CNI-ML-8941028', status: 'Vérifié & Approuvé', date: '2026-02-10' },
-    { id: 'usr-2', name: 'Ousmane Diallo', role: 'Promoteur', email: 'o.diallo@seneprime.ml', entity: 'Sikasso Agro-Export SARL', docNumber: 'RCCM-SK-2024-B', status: 'Vérifié & Approuvé', date: '2026-01-15' },
-    { id: 'usr-3', name: 'Drissa Traoré', role: 'Promoteur', email: 'd.traore@agri.ml', entity: 'Coopérative Maraîchère Kati', docNumber: 'RCCM-KK-2026-C', status: 'En attente de vérification', date: '2026-03-02' }
+    { id: 'usr-1', name: 'Mamadou Coulibaly', role: 'Investisseur', email: 'mamadou.c@invest.ml', entity: 'Diaspora Paris (France)', docNumber: 'CNI-ML-8941028', phone: '+33 6 12 34 56 78', phoneVerified: true, phoneCountry: 'France (+33)', phoneMethod: 'WhatsApp OTP', status: 'Vérifié & Approuvé', date: '2026-02-10' },
+    { id: 'usr-2', name: 'Aminata Diallo', role: 'Investisseur', email: 'a.diallo@invest.us', entity: 'Diaspora New York (USA)', docNumber: 'PASS-US-99120', phone: '+1 202 555 0192', phoneVerified: true, phoneCountry: 'USA (+1)', phoneMethod: 'WhatsApp OTP', status: 'Vérifié & Approuvé', date: '2026-02-18' },
+    { id: 'usr-3', name: 'Ibrahim Touré', role: 'Investisseur', email: 'i.toure@invest.es', entity: 'Diaspora Barcelone (Espagne)', docNumber: 'NIE-ES-78411', phone: '+34 612 345 678', phoneVerified: true, phoneCountry: 'Espagne (+34)', phoneMethod: 'WhatsApp OTP', status: 'Vérifié & Approuvé', date: '2026-02-25' },
+    { id: 'usr-4', name: 'Ousmane Diallo', role: 'Promoteur', email: 'o.diallo@seneprime.ml', entity: 'Sikasso Agro-Export SARL', docNumber: 'RCCM-SK-2024-B', phone: '+223 76 54 32 10', phoneVerified: true, phoneCountry: 'Mali (+223)', phoneMethod: 'SMS National', status: 'Vérifié & Approuvé', date: '2026-01-15' },
+    { id: 'usr-5', name: 'Drissa Traoré', role: 'Promoteur', email: 'd.traore@agri.ml', entity: 'Coopérative Maraîchère Kati', docNumber: 'RCCM-KK-2026-C', phone: '+223 66 89 54 21', phoneVerified: false, phoneCountry: 'Mali (+223)', phoneMethod: 'En attente', status: 'En attente de vérification', date: '2026-03-02' }
   ]);
 
   // Tontine Halal State
@@ -417,6 +462,7 @@ export default function App() {
   const isUserEligibleForTontine = Boolean(
     userName?.trim().length > 1 &&
     userPhone?.trim().length > 6 &&
+    userPhoneVerified &&
     userDocId?.trim().length > 3 &&
     emergencyName?.trim().length > 1 &&
     emergencyRelation?.trim().length > 1 &&
@@ -484,6 +530,9 @@ export default function App() {
   const [takafulFundTotal, setTakafulFundTotal] = useState(4250000);
   const [takafulDonationAmount, setTakafulDonationAmount] = useState(5000);
   const [takafulSuccessMsg, setTakafulSuccessMsg] = useState('');
+  const [takafulRoleTab, setTakafulRoleTab] = useState<'investor' | 'farmer' | 'tontine'>('investor');
+  const [takafulSimCapital, setTakafulSimCapital] = useState<number>(250000);
+  const [takafulFaqOpen, setTakafulFaqOpen] = useState<number | null>(null);
 
   // Shop state
   const [shopItems, setShopItems] = useState<ShopItem[]>(INITIAL_SHOP_ITEMS);
@@ -743,6 +792,24 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-emerald-500 selection:text-white overflow-x-hidden w-full max-w-full">
+      {/* Google Maps Quota Defense Banner */}
+      {gmpQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm flex items-center justify-center gap-2">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
       {/* Psychological Trust Banner */}
       <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 text-emerald-100 px-3 py-2 text-[11px] sm:text-xs font-medium text-center flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4 border-b border-emerald-800/40 shadow-xs">
         <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" /> Fonds sécurisés sous <strong className="text-white">séquestre notarié (UEMOA)</strong></span>
@@ -750,112 +817,212 @@ export default function App() {
         <span className="flex items-center gap-1.5"><HandCoins className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Takaful & Tontine Agricole <strong className="text-emerald-300">100% Halal</strong></span>
       </div>
 
-      {/* Barre de Navigation Supérieure */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3 w-full max-w-full">
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer" onClick={() => setActiveTab('concept')}>
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-sm border border-emerald-100 shrink-0 bg-white flex items-center justify-center p-0.5">
-            <img 
-              src="/logo.jfif" 
-              alt="SenePrime ML Logo" 
-              className="w-full h-full object-cover rounded-lg" 
-            />
+      {/* Barre de Navigation Supérieure (2 Rangées pour visibilité optimale sur Téléphone & Desktop) */}
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+        {/* Rangée 1 : Logo & Actions Rapides */}
+        <div className="px-2 sm:px-6 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 sm:gap-3 w-full">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink min-w-0 cursor-pointer" onClick={() => setActiveTab('concept')}>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-xs border border-emerald-100 shrink-0 bg-white flex items-center justify-center p-0.5">
+              <img 
+                src="/logo.jfif" 
+                alt="SenePrime ML Logo" 
+                className="w-full h-full object-cover rounded-lg" 
+              />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs sm:text-lg font-black tracking-tight text-slate-900 block leading-tight truncate">
+                SenePrime <span className="text-emerald-700">ML</span>
+              </span>
+              <span className="hidden sm:block text-[9px] sm:text-[10px] text-emerald-700 font-semibold tracking-wide uppercase">Agro-Investissement</span>
+            </div>
           </div>
-          <div>
-            <span className="text-sm sm:text-xl font-black tracking-tight text-slate-900 block leading-tight">
-              SenePrime <span className="text-emerald-700">ML</span>
-            </span>
-            <span className="hidden sm:block text-[9px] sm:text-[10px] text-emerald-700 font-semibold tracking-wide uppercase">Agro-Investissement</span>
+
+          {/* Actions Droite : Tous les boutons visibles sans défilement sur téléphone */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {activeTab !== 'concept' && (
+              <button 
+                onClick={() => setActiveTab('concept')}
+                className="p-1.5 sm:px-2.5 sm:py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] sm:text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 shrink-0"
+                title="Retour au Concept"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> <span className="hidden md:inline">Retour</span>
+              </button>
+            )}
+
+            <div className="hidden lg:flex bg-slate-100 p-1 rounded-lg text-xs font-mono font-semibold">
+              {(['XOF', 'EUR', 'USD'] as const).map(c => (
+                <button
+                  key={c}
+                  onClick={() => setCurrency(c)}
+                  className={`px-2 py-1 rounded-md transition-colors ${currency === c ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            <button 
+              onClick={() => setActiveTab('profile')}
+              className={`p-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center justify-center gap-1 ${activeTab === 'profile' ? 'bg-emerald-700 text-white ring-2 ring-emerald-500' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'}`}
+              title="Mon Profil"
+            >
+              <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+              <span className="hidden md:inline">👤 Mon </span><span className="hidden sm:inline">Profil</span>
+            </button>
+
+            <button 
+              onClick={() => setActiveTab('admin')}
+              className={`p-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center justify-center gap-1 ${activeTab === 'admin' ? 'bg-slate-900 text-white ring-2 ring-emerald-500' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+              title="Administration"
+            >
+              <Settings className="w-3.5 h-3.5 shrink-0" /> <span className="hidden sm:inline">Admin</span>
+            </button>
+
+            <PWAInstallButton compact />
+
+            <button 
+              onClick={() => setActiveTab('discover')}
+              className="px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-xs whitespace-nowrap shrink-0 flex items-center gap-1"
+              title="Investir dans les Projets"
+            >
+              <TrendingUp className="w-3.5 h-3.5 shrink-0" /> <span>Investir</span>
+            </button>
           </div>
         </div>
 
-        <nav className="flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-slate-600 overflow-x-auto py-1 flex-1 min-w-0 mx-1 sm:mx-2 scrollbar-none">
-          <button onClick={() => setActiveTab('concept')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'concept' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            Concept
-          </button>
-          <button onClick={() => setActiveTab('discover')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'discover' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            Projets
-          </button>
-          <button onClick={() => setActiveTab('diaspora')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'diaspora' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            🌍 Diaspora
-          </button>
-          <button onClick={() => setActiveTab('secondary')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'secondary' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            🔄 Marché Secondaire
-          </button>
-          <button onClick={() => setActiveTab('takaful')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'takaful' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            ☪️ Takaful (Islamique)
-          </button>
-          <button onClick={() => setActiveTab('tontine')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'tontine' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            🤝 Tontine Halal
-          </button>
-          <button onClick={() => setActiveTab('shop')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'shop' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            🛒 Pré-commandes Bio
-          </button>
-          <button onClick={() => setActiveTab('portfolio')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'portfolio' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            Portefeuille
-          </button>
-          <button onClick={() => setActiveTab('map')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'map' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            GPS Terrains
-          </button>
-          <button onClick={() => setActiveTab('chat')} className={`hover:text-emerald-700 transition-colors whitespace-nowrap px-2 py-1 rounded shrink-0 ${activeTab === 'chat' ? 'text-emerald-700 font-semibold bg-emerald-50' : ''}`}>
-            Chat
-          </button>
-          <button onClick={() => setActiveTab('admin')} className={`px-2.5 py-1 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 ${activeTab === 'admin' ? 'ring-2 ring-emerald-500' : ''}`}>
-            <Settings className="w-3 h-3" /> Admin
-          </button>
-        </nav>
-
-        {/* Currency Switcher & Action Buttons */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {activeTab !== 'concept' && (
+        {/* Rangée 2 : Barre d'onglets complète 100% largeur (totalement visible et défilable sur téléphone) */}
+        <div className="w-full bg-slate-50/95 border-t border-slate-200/80 px-2 sm:px-6 py-1.5 shadow-xs overflow-hidden">
+          <nav 
+            ref={navScrollRef}
+            className="flex items-center gap-1.5 sm:gap-2 p-1 bg-white rounded-2xl border border-slate-200/90 overflow-x-auto min-w-0 w-full scrollbar-none shadow-inner scroll-smooth"
+          >
             <button 
-              onClick={() => setActiveTab('concept')}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors flex items-center gap-1 shrink-0"
-              title="Retour au Concept"
+              ref={activeTab === 'concept' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('concept')} 
+              className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'concept' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> <span className="hidden md:inline">Retour</span>
+              <span>✨</span> <span>Concept</span>
             </button>
-          )}
-
-          <div className="hidden lg:flex bg-slate-100 p-1 rounded-lg text-xs font-mono font-semibold">
-            {(['XOF', 'EUR', 'USD'] as const).map(c => (
-              <button
-                key={c}
-                onClick={() => setCurrency(c)}
-                className={`px-2 py-1 rounded-md transition-colors ${currency === c ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-
-          <button 
-            onClick={() => setActiveTab('profile')}
-            className={`px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 ${activeTab === 'profile' ? 'bg-emerald-700 text-white ring-2 ring-emerald-500' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'}`}
-          >
-            <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-            <span className="hidden md:inline">👤 Mon </span><span>Profil</span>
-          </button>
-
-          <button 
-            onClick={() => setActiveTab('admin')}
-            className={`px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 ${activeTab === 'admin' ? 'bg-slate-900 text-white ring-2 ring-emerald-500' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
-          >
-            <Settings className="w-3.5 h-3.5 shrink-0" /> <span className="hidden sm:inline">Admin</span>
-          </button>
-
-          <PWAInstallButton compact />
-
-          <button 
-            onClick={() => setActiveTab('discover')}
-            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0 flex items-center gap-1"
-          >
-            <TrendingUp className="w-3.5 h-3.5 shrink-0" /> <span>Investir</span>
-          </button>
+            <button 
+              ref={activeTab === 'discover' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('discover')} 
+              className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'discover' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>🌱</span> <span>Projets</span>
+            </button>
+            <button 
+              ref={activeTab === 'diaspora' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('diaspora')} 
+              className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'diaspora' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>🌍</span> <span>Diaspora</span>
+            </button>
+            <button 
+              ref={activeTab === 'secondary' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('secondary')} 
+              className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'secondary' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>🔄</span> <span>Marché Secondaire</span>
+            </button>
+            <button 
+              ref={activeTab === 'takaful' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('takaful')} 
+              className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'takaful' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>☪️</span> <span>Takaful (Islamique)</span>
+            </button>
+            <button 
+              ref={activeTab === 'tontine' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('tontine')} 
+              className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'tontine' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>🤝</span> <span>Tontine Halal</span>
+            </button>
+            <button 
+              ref={activeTab === 'shop' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('shop')} 
+              className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'shop' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>🛒</span> <span>Pré-commandes Bio</span>
+            </button>
+            <button 
+              ref={activeTab === 'portfolio' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('portfolio')} 
+              className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'portfolio' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>💼</span> <span>Portefeuille</span>
+            </button>
+            <button 
+              ref={activeTab === 'map' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('map')} 
+              className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'map' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>📍</span> <span>GPS Terrains</span>
+            </button>
+            <button 
+              ref={activeTab === 'chat' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('chat')} 
+              className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'chat' 
+                  ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800' 
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <span>💬</span> <span>Chat</span>
+            </button>
+            <button 
+              ref={activeTab === 'admin' ? activeTabRef : undefined}
+              onClick={() => setActiveTab('admin')} 
+              className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 ${
+                activeTab === 'admin' 
+                  ? 'bg-slate-900 text-white font-bold ring-2 ring-emerald-500 shadow-xs' 
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/80'
+              }`}
+            >
+              <Settings className="w-3.5 h-3.5" /> <span>Admin</span>
+            </button>
+          </nav>
         </div>
       </header>
 
       {/* Contenu Principal */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8">
         
         {/* ==================== ONGLET 1: CONCEPT ==================== */}
         {activeTab === 'concept' && (
@@ -1226,6 +1393,90 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Guide Détaillé : Procédure de Vérification des Numéros de Téléphone Diaspora */}
+              <div className="bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900 text-white rounded-3xl p-6 md:p-8 space-y-6 shadow-lg border border-emerald-800/40">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-800 text-emerald-300 text-xs font-bold">
+                      <Smartphone className="w-3.5 h-3.5" /> Sécurité & Conformité Diaspora
+                    </span>
+                    <h3 className="text-xl md:text-2xl font-bold text-white">Comment Vérifier les Numéros de Téléphone de la Diaspora ?</h3>
+                    <p className="text-xs text-emerald-200 max-w-2xl leading-relaxed">
+                      Pour garantir la conformité juridique (actes OHADA & BCEAO) et prévenir toute fraude dans les tontines et les dividendes, les numéros internationaux font l'objet d'un protocole en 4 étapes :
+                    </p>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      setPhoneVerifyStep('input');
+                      setPhoneOtpError('');
+                      setPhoneOtpSuccess('');
+                      setPhoneOtpModalOpen(true);
+                    }}
+                    className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-1.5 shrink-0 self-start md:self-center"
+                  >
+                    <Smartphone className="w-4 h-4" />
+                    Tester la Vérification OTP
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/10 space-y-2">
+                    <div className="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg flex items-center justify-center font-bold text-xs">1</div>
+                    <h4 className="text-xs font-bold text-white">Format E.164 & Indicatif</h4>
+                    <p className="text-[11px] text-emerald-100/90 leading-relaxed">
+                      Saisie avec indicatif pays (+33 France, +1 USA/Canada, +34 Espagne, +225 RCI, etc.) pour normaliser le routage télécom.
+                    </p>
+                  </div>
+
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/10 space-y-2">
+                    <div className="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg flex items-center justify-center font-bold text-xs">2</div>
+                    <h4 className="text-xs font-bold text-white">WhatsApp Business OTP</h4>
+                    <p className="text-[11px] text-emerald-100/90 leading-relaxed">
+                      Envoi d'un code chiffré à 6 chiffres par l'API officielle WhatsApp. 100% de délivrabilité, sans frais de roaming transfrontalier.
+                    </p>
+                  </div>
+
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/10 space-y-2">
+                    <div className="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg flex items-center justify-center font-bold text-xs">3</div>
+                    <h4 className="text-xs font-bold text-white">Rapprochement KYC</h4>
+                    <p className="text-[11px] text-emerald-100/90 leading-relaxed">
+                      Concordance entre le titulaire de la ligne et le passeport malien, la carte consulaire ou le titre de séjour étranger.
+                    </p>
+                  </div>
+
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/10 space-y-2">
+                    <div className="w-7 h-7 bg-amber-400 text-slate-950 rounded-lg flex items-center justify-center font-bold text-xs">4</div>
+                    <h4 className="text-xs font-bold text-white">Contact Référent au Mali</h4>
+                    <p className="text-[11px] text-emerald-100/90 leading-relaxed">
+                      Contre-validation téléphonique auprès du conjoint ou parent résidant au Mali (+223) pour parer à tout risque d'usurpation.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-white/5 border border-white/10 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-white font-bold block">Votre Numéro Diaspora Actuel : {userPhone}</span>
+                      <span className="text-emerald-300 text-[11px]">
+                        Statut : {userPhoneVerified ? `Vérifié ✓ (${userPhoneVerifiedMethod} - ${userPhoneCountry})` : 'En attente de vérification OTP'}
+                      </span>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      setPhoneVerifyStep('input');
+                      setPhoneOtpModalOpen(true);
+                    }}
+                    className="text-amber-300 hover:text-amber-200 text-xs font-semibold underline"
+                  >
+                    {userPhoneVerified ? 'Re-vérifier ou changer de numéro' : 'Certifier ce numéro'}
+                  </button>
+                </div>
+              </div>
+
               <div className="flex justify-between items-center bg-emerald-50 border border-emerald-200 p-6 rounded-2xl">
                 <button onClick={() => setActiveTab('concept')} className="px-4 py-2 bg-white text-slate-800 text-xs font-semibold rounded-xl border flex items-center gap-1.5 shadow-sm">
                   <ArrowLeft className="w-4 h-4" /> Retour au Concept
@@ -1291,51 +1542,392 @@ export default function App() {
 
         {/* ==================== ONGLET: FONDS TAKAFUL (ISLAMIQUE) ==================== */}
         {activeTab === 'takaful' && (
-          <div className="space-y-8 animate-fadeIn max-w-4xl mx-auto">
-            <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-6">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-3 py-1 text-xs font-semibold">
+          <div className="space-y-8 animate-fadeIn max-w-5xl mx-auto">
+            {/* Header & Principes */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm space-y-6">
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full px-3 py-1 text-xs font-semibold">
                   <HandCoins className="w-4 h-4 text-emerald-600" /> Mutuelle de Solidarité Agricole (Takaful)
                 </div>
-                <h2 className="text-2xl font-bold text-slate-900">Assurance Climatique 100% Halal & Conforme Charia</h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Contrairement à l'assurance conventionnelle (comportant du Riba et du Gharar), le modèle <strong>Takaful</strong> repose sur la solidarité mutuelle (*Tabarru'*). Les participants cotisent dans un fonds commun pour s'entraider en cas d'aléa climatique majeur (sécheresse ou inondation), sans spéculation.
+                <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+                  Comment fonctionne l'Assurance Takaful pour les Utilisateurs ?
+                </h2>
+                <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-4xl">
+                  Le <strong>Takaful</strong> (التكافل) est un système d'assurance coopératif fondé sur la solidarité mutuelle (<em>Tabarru'</em>). 
+                  Contrairement à l'assurance commerciale conventionnelle qui génère du profit sur le risque et pratique des intérêts usuraires (<em>Riba</em>), le Takaful est un <strong>fonds commun d'entraide</strong> : les utilisateurs mettent en commun leurs ressources pour s'épauler en cas de coup dur climatique, en conformité totale avec la finance islamique.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-emerald-900 text-white p-6 rounded-2xl shadow-md">
-                <div>
-                  <span className="text-xs text-emerald-300 font-semibold uppercase">Réserve Mutuelle Takaful Actuelle</span>
-                  <div className="text-3xl font-mono font-bold mt-1">{formatCurrency(takafulFundTotal)}</div>
-                  <p className="text-xs text-emerald-200 mt-2">Fonds solidaire géré par un comité éthique et islamique à Bamako.</p>
+              {/* Bannière de Réserve Solidaire */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-gradient-to-br from-emerald-900 via-emerald-950 to-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl">
+                <div className="md:col-span-7 space-y-3">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-800/80 text-emerald-300 text-xs font-semibold">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Compte Cantonné & Garanti
+                  </div>
+                  <div className="text-xs text-emerald-200 font-semibold uppercase tracking-wider">Réserve Mutuelle Takaful Disponible</div>
+                  <div className="text-3xl md:text-4xl font-mono font-black text-amber-300">{formatCurrency(takafulFundTotal)}</div>
+                  <p className="text-xs text-emerald-100/90 leading-relaxed">
+                    Ce fonds de réserve appartient <strong>exclusivement à la communauté</strong> des souscripteurs. Il est placé sans intérêts et supervisé par le Comité d'Éthique & Charia de SenePrime ML à Bamako.
+                  </p>
                 </div>
-                <div className="flex flex-col justify-center space-y-3">
-                  <label className="text-xs text-emerald-200">Contribuer au Fonds de Solidarité (Tabarru') :</label>
+
+                <div className="md:col-span-5 bg-white/10 backdrop-blur-sm p-4 md:p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-3">
+                  <span className="text-xs text-emerald-100 font-medium flex items-center gap-1.5">
+                    <Coins className="w-4 h-4 text-amber-300" /> Alimenter la solidarité mutuelle (Tabarru') :
+                  </span>
                   <div className="flex gap-2">
                     <input 
                       type="number" 
                       value={takafulDonationAmount}
-                      onChange={(e) => setTakafulDonationAmount(Number(e.target.value))}
-                      className="px-3 py-2 text-xs font-mono text-slate-900 rounded-xl w-32"
+                      onChange={(e) => setTakafulDonationAmount(Math.max(1000, Number(e.target.value)))}
+                      className="px-3 py-2 text-xs font-mono text-slate-900 bg-white rounded-xl w-full border-0 focus:ring-2 focus:ring-amber-400 font-bold"
                     />
                     <button 
                       onClick={() => {
                         setTakafulFundTotal(takafulFundTotal + takafulDonationAmount);
-                        setTakafulSuccessMsg(`Baraka Allahou fik ! Votre contribution de ${formatCurrency(takafulDonationAmount)} a rejoint la mutuelle Takaful.`);
-                        setTimeout(() => setTakafulSuccessMsg(''), 3000);
+                        setTakafulSuccessMsg(`Baraka Allahou fik ! Votre contribution solidaire de ${formatCurrency(takafulDonationAmount)} renforce la protection des agriculteurs.`);
+                        setTimeout(() => setTakafulSuccessMsg(''), 4500);
                       }}
-                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl shadow"
+                      className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-xl shadow transition-colors shrink-0 flex items-center gap-1"
                     >
                       Contribuer
                     </button>
                   </div>
-                  {takafulSuccessMsg && <span className="text-[11px] text-emerald-300 font-medium">{takafulSuccessMsg}</span>}
+                  {takafulSuccessMsg ? (
+                    <span className="text-[11px] text-amber-200 font-medium leading-tight">{takafulSuccessMsg}</span>
+                  ) : (
+                    <span className="text-[10px] text-emerald-200">Quote-part déductible sous forme de don d'entraide fraternel.</span>
+                  )}
                 </div>
               </div>
 
-              <div className="flex justify-start">
-                <button onClick={() => setActiveTab('concept')} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl border flex items-center gap-1.5">
-                  <ArrowLeft className="w-4 h-4" /> Retour
+              {/* Navigation par Rôle Utilisateur */}
+              <div className="space-y-4 pt-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <Users className="w-5 h-5 text-emerald-600" /> Comment ça marche selon votre profil :
+                  </h3>
+                  <span className="text-xs text-slate-500 hidden sm:inline">Sélectionnez votre cas d'usage</span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 p-1.5 bg-slate-100 rounded-2xl">
+                  <button 
+                    onClick={() => setTakafulRoleTab('investor')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                      takafulRoleTab === 'investor' 
+                        ? 'bg-white text-emerald-900 shadow-sm border border-emerald-200' 
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <TrendingUp className="w-4 h-4 text-emerald-600" />
+                    <span>Pour l'Investisseur</span>
+                  </button>
+                  <button 
+                    onClick={() => setTakafulRoleTab('farmer')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                      takafulRoleTab === 'farmer' 
+                        ? 'bg-white text-emerald-900 shadow-sm border border-emerald-200' 
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Sprout className="w-4 h-4 text-emerald-600" />
+                    <span>Pour l'Agriculteur</span>
+                  </button>
+                  <button 
+                    onClick={() => setTakafulRoleTab('tontine')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                      takafulRoleTab === 'tontine' 
+                        ? 'bg-white text-emerald-900 shadow-sm border border-emerald-200' 
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Repeat className="w-4 h-4 text-emerald-600" />
+                    <span>Membres de Tontine</span>
+                  </button>
+                </div>
+
+                {/* Contenu Profil : Investisseur */}
+                {takafulRoleTab === 'investor' && (
+                  <div className="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-6 space-y-5 animate-fadeIn">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2.5 bg-emerald-100 rounded-xl text-emerald-800 shrink-0">
+                        <TrendingUp className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h4 className="text-base font-bold text-emerald-950">Protection Intégrée du Capital Investi</h4>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          En tant qu'investisseur (particulier au Mali ou diaspora), vous participez à des projets agricoles réels tout en dormant sur vos deux oreilles face aux aléas climatiques.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+                        <div className="w-7 h-7 bg-emerald-100 text-emerald-800 rounded-lg flex items-center justify-center text-xs font-bold">1</div>
+                        <h5 className="text-xs font-bold text-slate-900">Inclusion Automatique</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          1,5% à 2% du montant de votre souscription est affecté au fonds mutuel sous forme de <em>Tabarru'</em> (cotisation solidaire).
+                        </p>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+                        <div className="w-7 h-7 bg-emerald-100 text-emerald-800 rounded-lg flex items-center justify-center text-xs font-bold">2</div>
+                        <h5 className="text-xs font-bold text-slate-900">Amortisseur en cas d'aléa</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Si une sécheresse, inondation ou invasion parasitaire détruit la récolte, le fonds indemnise les pertes directes pour sauvegarder votre capital.
+                        </p>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+                        <div className="w-7 h-7 bg-emerald-100 text-emerald-800 rounded-lg flex items-center justify-center text-xs font-bold">3</div>
+                        <h5 className="text-xs font-bold text-slate-900">Partage des Surplus</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Si aucun sinistre n'a lieu durant la campagne, l'excédent de gestion n'est pas confisqué : il renforce la réserve ou fait l'objet d'un retour aux sociétaires.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Contenu Profil : Agriculteur / Promoteur */}
+                {takafulRoleTab === 'farmer' && (
+                  <div className="bg-amber-50/50 border border-amber-200 rounded-2xl p-6 space-y-5 animate-fadeIn">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2.5 bg-amber-100 rounded-xl text-amber-800 shrink-0">
+                        <Sprout className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h4 className="text-base font-bold text-amber-950">Filet de Sauvegarde Fraternel pour l'Agriculteur</h4>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          Aucun agriculteur partenaire de SenePrime ML ne se retrouve ruiné ou poursuivi en justice lors d'un choc climatique imprévisible.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-white p-4 rounded-xl border border-amber-100 space-y-2">
+                        <div className="w-7 h-7 bg-amber-100 text-amber-800 rounded-lg flex items-center justify-center text-xs font-bold">1</div>
+                        <h5 className="text-xs font-bold text-slate-900">Déclaration Rapide</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          L'exploitant signale le sinistre via WhatsApp ou l'application avec coordonnées GPS et photos certifiées par les superviseurs de zone.
+                        </p>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-amber-100 space-y-2">
+                        <div className="w-7 h-7 bg-amber-100 text-amber-800 rounded-lg flex items-center justify-center text-xs font-bold">2</div>
+                        <h5 className="text-xs font-bold text-slate-900">Expertise Indépendante</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Vérification croisée avec les relevés pluviométriques satellitaires et constat sur site par les agronomes partenaires de Bamako/Sikasso.
+                        </p>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-amber-100 space-y-2">
+                        <div className="w-7 h-7 bg-amber-100 text-amber-800 rounded-lg flex items-center justify-center text-xs font-bold">3</div>
+                        <h5 className="text-xs font-bold text-slate-900">Versement Mobile Money</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Déblocage sous 72h via Orange Money ou Wave pour financer le réensemencement ou couvrir les frais d'intrants perdus.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Contenu Profil : Tontine */}
+                {takafulRoleTab === 'tontine' && (
+                  <div className="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-6 space-y-5 animate-fadeIn">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2.5 bg-emerald-100 rounded-xl text-emerald-800 shrink-0">
+                        <Repeat className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h4 className="text-base font-bold text-emerald-950">Garantie de Continuité des Cercles de Tontine</h4>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          Le Takaful protège les membres d'une tontine contre la défaillance imprévue d'un participant (urgence médicale, deuil, perte de récolte).
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+                        <div className="w-7 h-7 bg-emerald-100 text-emerald-800 rounded-lg flex items-center justify-center text-xs font-bold">1</div>
+                        <h5 className="text-xs font-bold text-slate-900">Micro-Cotisation Commune</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Chaque tour de tontine intègre une infime réserve solidaire collective qui ne quitte pas le cercle.
+                        </p>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+                        <div className="w-7 h-7 bg-emerald-100 text-emerald-800 rounded-lg flex items-center justify-center text-xs font-bold">2</div>
+                        <h5 className="text-xs font-bold text-slate-900">Pas de Rupture de Tour</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Si un membre certifié rencontre une force majeure, le fonds Takaful compense temporairement sa mise pour ne pas bloquer les autres membres.
+                        </p>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+                        <div className="w-7 h-7 bg-emerald-100 text-emerald-800 rounded-lg flex items-center justify-center text-xs font-bold">3</div>
+                        <h5 className="text-xs font-bold text-slate-900">Zéro Intérêt de Retard</h5>
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Aucun intérêt punitif ni agio n'est appliqué (conforme Charia), favorisant la réconciliation fraternelle et l'étalement digne.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Simulateur Interactif */}
+              <div className="bg-slate-900 text-white rounded-3xl p-6 md:p-8 space-y-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">
+                      <BarChart3 className="w-3.5 h-3.5" /> Simulateur Transparent
+                    </span>
+                    <h3 className="text-xl font-bold mt-2 text-white">Simulez la Protection Takaful sur votre Investissement</h3>
+                  </div>
+                  <div className="text-xs text-slate-400 max-w-xs">
+                    Visualisez instantanément la part de solidarité (Tabarru') et le capital protégé.
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center text-sm font-semibold">
+                    <span className="text-slate-300">Montant d'Investissement Envisagé :</span>
+                    <span className="font-mono text-amber-300 text-lg">{formatCurrency(takafulSimCapital)}</span>
+                  </div>
+
+                  <input 
+                    type="range"
+                    min={25000}
+                    max={2000000}
+                    step={25000}
+                    value={takafulSimCapital}
+                    onChange={(e) => setTakafulSimCapital(Number(e.target.value))}
+                    className="w-full accent-amber-400 h-2 bg-slate-800 rounded-lg cursor-pointer"
+                  />
+
+                  <div className="flex justify-between text-[11px] font-mono text-slate-400">
+                    <span>25 000 FCFA</span>
+                    <span>1 000 000 FCFA</span>
+                    <span>2 000 000 FCFA</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                  <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                    <span className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Don Solidaire (Tabarru' 2%)</span>
+                    <div className="text-xl font-mono font-bold text-white mt-1">
+                      {formatCurrency(Math.round(takafulSimCapital * 0.02))}
+                    </div>
+                    <span className="text-[10px] text-emerald-300 mt-1 block">Alimente la réserve collective</span>
+                  </div>
+
+                  <div className="bg-emerald-950/60 border border-emerald-500/30 p-4 rounded-2xl">
+                    <span className="text-[11px] text-emerald-300 uppercase font-bold tracking-wider">Capital Couvert en Cas de Choc</span>
+                    <div className="text-xl font-mono font-bold text-emerald-400 mt-1">
+                      {formatCurrency(Math.round(takafulSimCapital * 0.90))}
+                    </div>
+                    <span className="text-[10px] text-slate-300 mt-1 block">Garantie mutuelle jusqu'à 90%</span>
+                  </div>
+
+                  <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                    <span className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Participation aux Surplus</span>
+                    <div className="text-xl font-mono font-bold text-amber-300 mt-1">
+                      Éligible
+                    </div>
+                    <span className="text-[10px] text-slate-400 mt-1 block">Redistribution si 0 sinistre</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tableau Comparatif : Conventionnel vs Takaful */}
+              <div className="space-y-4 pt-4">
+                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Scale className="w-5 h-5 text-emerald-700" /> Assurance Classique vs. Mutuelle Takaful SenePrime ML
+                </h3>
+
+                <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                      <tr>
+                        <th className="p-3.5">Critère Clé</th>
+                        <th className="p-3.5 text-rose-800 bg-rose-50/50">Assurance Conventionnelle</th>
+                        <th className="p-3.5 text-emerald-900 bg-emerald-50/50">Takaful SenePrime ML (Halal)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-slate-600">
+                      <tr>
+                        <td className="p-3.5 font-bold text-slate-800">Propriété des Cotisations</td>
+                        <td className="p-3.5">Appartient aux actionnaires de la compagnie d'assurance</td>
+                        <td className="p-3.5 font-semibold text-emerald-900 bg-emerald-50/30">Reste la propriété collective des participants (compte cantonné)</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3.5 font-bold text-slate-800">Intérêts Usuraires (Riba)</td>
+                        <td className="p-3.5 text-rose-700">Placements financiers avec intérêts spéculatifs</td>
+                        <td className="p-3.5 font-semibold text-emerald-900 bg-emerald-50/30">Strictement zéro intérêt (comptes sans usure certifiés)</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3.5 font-bold text-slate-800">Bénéfices si 0 Sinistre</td>
+                        <td className="p-3.5">Conservés comme profit par l'assureur privé</td>
+                        <td className="p-3.5 font-semibold text-emerald-900 bg-emerald-50/30">Partage des surplus (<em>Surplus Sharing</em>) ou mise en réserve</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3.5 font-bold text-slate-800">Relation entre Assurés</td>
+                        <td className="p-3.5">Client individuel face à une corporation commerciale</td>
+                        <td className="p-3.5 font-semibold text-emerald-900 bg-emerald-50/30">Pacte de solidarité mutuelle et fraternelle (<em>Tabarru'</em>)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* FAQ Accordéon */}
+              <div className="space-y-3 pt-4">
+                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <HelpCircle className="w-5 h-5 text-emerald-700" /> Questions Fréquentes sur le Takaful
+                </h3>
+
+                <div className="space-y-2">
+                  {[
+                    {
+                      q: "Comment est garantie la conformité islamique (Charia) ?",
+                      a: "SenePrime ML collabore avec des érudits et juristes en finance islamique au Mali. Les fonds de la mutuelle ne transitent par aucun placement rémunéré par intérêt (Riba). Le contrat est rédigé sous la forme légale de donation mutuelle conditionnelle (Tabarru')."
+                    },
+                    {
+                      q: "Quels sinistres agricoles sont exactement pris en charge ?",
+                      a: "Sont couverts les événements de force majeure d'origine climatique et environnementale : sécheresse prolongée constatée par satellite, inondations fluviales (crues du Niger), attaques massives de criquets ou chenilles légionnaires, et épizooties avicoles majeures certifiées par les services vétérinaires de l'État."
+                    },
+                    {
+                      q: "Comment un agriculteur déclare-t-il un sinistre ?",
+                      a: "La déclaration se fait directement depuis l'application ou auprès du superviseur agronomique régional de SenePrime ML. Une équipe d'experts indépendants valide l'impact sous 48h, et l'indemnisation est versée directement sur le portefeuille mobile (Wave ou Orange Money)."
+                    },
+                    {
+                      q: "Dois-je payer un supplément pour bénéficier du Takaful ?",
+                      a: "Non, pour les projets ouverts à l'investissement, la contribution solidaire (1.5% à 2%) est déjà intégrée de manière transparente dans la structure du projet. Vous pouvez également effectuer une contribution volontaire au fonds commun pour augmenter la réserve globale."
+                    }
+                  ].map((faq, idx) => (
+                    <div key={idx} className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
+                      <button 
+                        onClick={() => setTakafulFaqOpen(takafulFaqOpen === idx ? null : idx)}
+                        className="w-full text-left p-4 flex justify-between items-center gap-4 text-xs font-bold text-slate-900 hover:bg-slate-100 transition-colors"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="w-5 h-5 bg-emerald-100 text-emerald-800 rounded-full flex items-center justify-center text-[11px] shrink-0">?</span>
+                          {faq.q}
+                        </span>
+                        <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${takafulFaqOpen === idx ? 'rotate-90 text-emerald-600' : ''}`} />
+                      </button>
+                      {takafulFaqOpen === idx && (
+                        <div className="p-4 pt-1 text-xs text-slate-600 border-t border-slate-200 bg-white leading-relaxed">
+                          {faq.a}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bouton de retour */}
+              <div className="flex justify-start pt-4 border-t border-slate-100">
+                <button 
+                  onClick={() => setActiveTab('concept')} 
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl border flex items-center gap-1.5 transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Retour au Tableau de Bord
                 </button>
               </div>
             </div>
@@ -1454,19 +2046,37 @@ export default function App() {
         )}
 
         {activeTab === 'map' && (
-          <div className="space-y-8 animate-fadeIn max-w-5xl mx-auto">
+          <div className="space-y-6 animate-fadeIn max-w-6xl mx-auto">
             <div className="flex justify-between items-center">
               <div>
-                <h2 className="text-2xl font-bold text-slate-900">Planificateur de Visites GPS & Localisateur de Fermes</h2>
-                <p className="text-sm text-slate-600">Visualisez l'emplacement exact de vos investissements garantis au Mali.</p>
+                <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+                  Planificateur de Visites GPS & Cadastre des Parcelles
+                </h2>
+                <p className="text-sm text-slate-600">
+                  Visualisez en tuiles satellites et relief Google Maps l'emplacement exact de vos investissements épinglés au Mali.
+                </p>
               </div>
-              <button onClick={() => setActiveTab('concept')} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl border flex items-center gap-1.5">
-                <ArrowLeft className="w-4 h-4" /> Retour
+              <button 
+                onClick={() => setActiveTab('concept')} 
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl border flex items-center gap-1.5 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" /> Retour au Tableau de Bord
               </button>
             </div>
-            <div className="bg-slate-900 rounded-2xl h-[400px] flex items-center justify-center text-emerald-400 font-mono text-sm">
-              [Carte Satellite Interactive des Fermes au Mali - GPS Actif]
-            </div>
+
+            <GpsTerrainMap
+              projects={projects}
+              investments={myInvestments}
+              formatCurrency={formatCurrency}
+              onOpenProjectDetail={(p) => {
+                setActiveProject(p as Project);
+                setDetailModalOpen(true);
+              }}
+              onOpenInvestModal={(p) => {
+                setActiveProject(p as Project);
+                setInvestModalOpen(true);
+              }}
+            />
           </div>
         )}
 
@@ -1758,19 +2368,46 @@ export default function App() {
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-slate-900">{usr.name}</span>
                             <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[10px] font-bold">{usr.role}</span>
+                            <span className="px-2 py-0.5 bg-slate-200 text-slate-800 rounded text-[10px] font-medium">{usr.phoneCountry}</span>
                           </div>
                           <p className="text-xs text-slate-600">{usr.email} · {usr.entity}</p>
-                          <p className="text-[11px] font-mono text-slate-500">Pièce/RCCM: {usr.docNumber}</p>
+                          <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-500 pt-0.5">
+                            <span>Pièce: {usr.docNumber}</span>
+                            <span className="flex items-center gap-1">
+                              📞 <strong className="text-slate-800">{usr.phone}</strong>
+                              {usr.phoneVerified ? (
+                                <span className="text-emerald-700 bg-emerald-100/70 border border-emerald-200 px-1.5 py-0.2 rounded text-[10px] font-bold flex items-center gap-0.5">
+                                  <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" /> {usr.phoneMethod}
+                                </span>
+                              ) : (
+                                <span className="text-amber-700 bg-amber-100/70 border border-amber-200 px-1.5 py-0.2 rounded text-[10px] font-bold">
+                                  ⚠️ Non Vérifié
+                                </span>
+                              )}
+                            </span>
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+                        <div className="flex items-center gap-2 w-full md:w-auto justify-end flex-wrap">
+                          {!usr.phoneVerified && (
+                            <button 
+                              onClick={() => {
+                                setPlatformUsers(platformUsers.map(u => u.id === usr.id ? { ...u, phoneVerified: true, phoneMethod: 'WhatsApp OTP' } : u));
+                                setAdminSuccessMsg(`Numéro de ${usr.name} certifié par WhatsApp OTP !`);
+                                setTimeout(() => setAdminSuccessMsg(''), 3000);
+                              }}
+                              className="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold rounded-lg border border-amber-300"
+                            >
+                              Valider Téléphone OTP
+                            </button>
+                          )}
                           <span className={`px-3 py-1 rounded-full text-xs font-semibold ${usr.status === 'Vérifié & Approuvé' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                             {usr.status}
                           </span>
                           {usr.status === 'En attente de vérification' && (
                             <button 
                               onClick={() => {
-                                setPlatformUsers(platformUsers.map(u => u.id === usr.id ? { ...u, status: 'Vérifié & Approuvé' } : u));
+                                setPlatformUsers(platformUsers.map(u => u.id === usr.id ? { ...u, status: 'Vérifié & Approuvé', phoneVerified: true, phoneMethod: 'WhatsApp OTP' } : u));
                                 setAdminSuccessMsg(`Le compte de ${usr.name} a été vérifié et approuvé avec succès !`);
                                 setTimeout(() => setAdminSuccessMsg(''), 3000);
                               }}
@@ -1847,8 +2484,61 @@ export default function App() {
                     <input type="email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} required className="w-full px-4 py-2 text-xs border border-slate-300 rounded-xl" />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Téléphone (WhatsApp) *</label>
-                    <input type="text" value={userPhone} onChange={(e) => setUserPhone(e.target.value)} required className="w-full px-4 py-2 text-xs border border-slate-300 rounded-xl" />
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="block text-xs font-semibold text-slate-700">Téléphone (WhatsApp International) *</label>
+                      <button 
+                        type="button" 
+                        onClick={() => {
+                          setPhoneVerifyStep('input');
+                          setPhoneOtpError('');
+                          setPhoneOtpSuccess('');
+                          setPhoneOtpModalOpen(true);
+                        }}
+                        className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 underline flex items-center gap-1"
+                      >
+                        <Smartphone className="w-3.5 h-3.5" />
+                        {userPhoneVerified ? 'Re-vérifier / Changer' : 'Vérifier par OTP'}
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <input 
+                        type="text" 
+                        value={userPhone} 
+                        onChange={(e) => {
+                          setUserPhone(e.target.value);
+                          setUserPhoneVerified(false);
+                        }} 
+                        placeholder="Ex: +33 6 12 34 56 78" 
+                        required 
+                        className="w-full px-4 py-2 text-xs border border-slate-300 rounded-xl font-mono" 
+                      />
+                      {userPhoneVerified && (
+                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Vérifié
+                        </div>
+                      )}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[11px]">
+                      {userPhoneVerified ? (
+                        <span className="text-emerald-700 font-medium flex items-center gap-1">
+                          ✓ Certifié via {userPhoneVerifiedMethod} ({userPhoneCountry})
+                        </span>
+                      ) : (
+                        <span className="text-amber-700 font-medium flex items-center gap-1">
+                          ⚠️ Numéro en attente d'OTP WhatsApp / SMS
+                        </span>
+                      )}
+                      <button 
+                        type="button"
+                        onClick={() => {
+                          setPhoneVerifyStep('input');
+                          setPhoneOtpModalOpen(true);
+                        }}
+                        className="text-emerald-700 font-semibold hover:underline"
+                      >
+                        Tester la vérification →
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -1943,8 +2633,8 @@ export default function App() {
                       <span className={`flex items-center gap-1 ${userDocId ? 'text-emerald-700' : 'text-slate-400'}`}>
                         {userDocId ? '✓' : '✕'} CNI / NINA : {userDocId ? 'Fournie' : 'Manquante'}
                       </span>
-                      <span className={`flex items-center gap-1 ${userPhone ? 'text-emerald-700' : 'text-slate-400'}`}>
-                        {userPhone ? '✓' : '✕'} Téléphone : {userPhone ? 'Vérifié' : 'Manquant'}
+                      <span className={`flex items-center gap-1 ${userPhone && userPhoneVerified ? 'text-emerald-700' : 'text-amber-700 font-semibold'}`}>
+                        {userPhone && userPhoneVerified ? '✓' : '⚠️'} Téléphone : {userPhoneVerified ? 'OTP Vérifié ✓' : 'Non Vérifié'}
                       </span>
                       <span className={`flex items-center gap-1 ${(emergencyName && emergencyPhone) ? 'text-emerald-700' : 'text-slate-400'}`}>
                         {(emergencyName && emergencyPhone) ? '✓' : '✕'} Proche / Conjoint : {(emergencyName && emergencyPhone) ? emergencyRelation : 'Manquant'}
@@ -2861,9 +3551,285 @@ export default function App() {
         </div>
       )}
 
-      <footer className="border-t border-slate-200 bg-white py-6 mt-16 text-center text-xs text-slate-500">
+      {/* ==================== MODAL DE VÉRIFICATION OTP TÉLÉPHONE DIASPORA ==================== */}
+      {phoneOtpModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 space-y-6 shadow-2xl relative">
+            <button 
+              onClick={() => setPhoneOtpModalOpen(false)} 
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold transition-colors"
+            >
+              ✕
+            </button>
+
+            <div className="space-y-1.5 pr-8">
+              <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full px-3 py-1 text-xs font-bold">
+                <Smartphone className="w-3.5 h-3.5 text-emerald-600" /> Vérification Téléphonique Internationale
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900">
+                Certification du Numéro Diaspora (OTP)
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Conformément aux normes OHADA et pour la sécurité de vos dividendes et tontines, confirmez la possession de votre ligne internationale par code OTP.
+              </p>
+            </div>
+
+            {phoneVerifyStep === 'input' ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Pays de Résidence & Indicatif *</label>
+                  <select 
+                    value={phoneVerifyCountryCode} 
+                    onChange={(e) => {
+                      setPhoneVerifyCountryCode(e.target.value);
+                      const countryMap: Record<string, string> = {
+                        '+33': 'France (+33)',
+                        '+1': 'USA / Canada (+1)',
+                        '+34': 'Espagne (+34)',
+                        '+39': 'Italie (+39)',
+                        '+32': 'Belgique (+32)',
+                        '+225': 'Côte d’Ivoire (+225)',
+                        '+221': 'Sénégal (+221)',
+                        '+223': 'Mali (+223)',
+                        '+44': 'Royaume-Uni (+44)',
+                        '+49': 'Allemagne (+49)'
+                      };
+                      setUserPhoneCountry(countryMap[e.target.value] || e.target.value);
+                    }}
+                    className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-xl bg-white font-medium"
+                  >
+                    <option value="+33">🇫🇷 France (+33)</option>
+                    <option value="+1">🇺🇸/🇨🇦 USA & Canada (+1)</option>
+                    <option value="+34">🇪🇸 Espagne (+34)</option>
+                    <option value="+39">🇮🇹 Italie (+39)</option>
+                    <option value="+32">🇧🇪 Belgique (+32)</option>
+                    <option value="+225">🇨🇮 Côte d’Ivoire (+225)</option>
+                    <option value="+221">🇸🇳 Sénégal (+221)</option>
+                    <option value="+223">🇲🇱 Mali (+223)</option>
+                    <option value="+44">🇬🇧 Royaume-Uni (+44)</option>
+                    <option value="+49">🇩🇪 Allemagne (+49)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Numéro Mobile Personnel *</label>
+                  <div className="flex gap-2">
+                    <span className="px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-700 flex items-center">
+                      {phoneVerifyCountryCode}
+                    </span>
+                    <input 
+                      type="text" 
+                      value={phoneVerifyNumberInput}
+                      onChange={(e) => setPhoneVerifyNumberInput(e.target.value)}
+                      placeholder="Ex: 6 12 34 56 78"
+                      className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-xl font-mono text-slate-900 font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Canal de Réception Privilégié</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setPhoneVerifyChannel('whatsapp')}
+                      className={`p-3 rounded-2xl border text-left transition-all ${phoneVerifyChannel === 'whatsapp' ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/30' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold">W</span>
+                        <span className="text-xs font-bold text-slate-900">WhatsApp (Conseillé)</span>
+                      </div>
+                      <p className="text-[10px] text-slate-500 mt-1">100% sans frais roaming, instantané.</p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPhoneVerifyChannel('sms')}
+                      className={`p-3 rounded-2xl border text-left transition-all ${phoneVerifyChannel === 'sms' ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/30' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-slate-700 text-white flex items-center justify-center text-[10px] font-bold">SMS</span>
+                        <span className="text-xs font-bold text-slate-900">SMS International</span>
+                      </div>
+                      <p className="text-[10px] text-slate-500 mt-1">Réseau GSM opérateur mondial.</p>
+                    </button>
+                  </div>
+                </div>
+
+                <button 
+                  type="button"
+                  onClick={() => {
+                    const cleanNum = phoneVerifyNumberInput.replace(/\s+/g, '');
+                    if (cleanNum.length < 6) {
+                      setPhoneOtpError('Veuillez saisir un numéro de téléphone valide.');
+                      return;
+                    }
+                    const generated = Math.floor(100000 + Math.random() * 900000).toString();
+                    const formattedCode = `${generated.slice(0, 3)}-${generated.slice(3)}`;
+                    setPhoneGeneratedOtp(formattedCode);
+                    setPhoneOtpInput('');
+                    setPhoneOtpError('');
+                    setPhoneVerifyStep('otp_sent');
+                  }}
+                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-2"
+                >
+                  <Send className="w-4 h-4" />
+                  Envoyer le Code OTP ({phoneVerifyChannel === 'whatsapp' ? 'WhatsApp' : 'SMS'})
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-emerald-950 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      Code expédié avec succès !
+                    </span>
+                    <span className="font-mono text-[10px] text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                      Canal : {phoneVerifyChannel === 'whatsapp' ? 'WhatsApp Business' : 'SMS'}
+                    </span>
+                  </div>
+                  <p className="text-slate-600 leading-relaxed">
+                    Un code de sécurité à 6 chiffres a été transmis au <strong className="font-mono text-slate-900">{phoneVerifyCountryCode} {phoneVerifyNumberInput}</strong>.
+                  </p>
+                  <div className="p-2.5 bg-white rounded-xl border border-emerald-200 flex items-center justify-between text-[11px]">
+                    <span className="text-slate-500">Code de test / démo automatique :</span>
+                    <button 
+                      type="button"
+                      onClick={() => setPhoneOtpInput(phoneGeneratedOtp)}
+                      className="font-mono font-black text-emerald-800 bg-emerald-100 px-2 py-1 rounded hover:bg-emerald-200 transition-colors"
+                      title="Cliquer pour copier"
+                    >
+                      {phoneGeneratedOtp} (Insérer)
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Saisir le Code OTP Reçu *</label>
+                  <input 
+                    type="text" 
+                    value={phoneOtpInput}
+                    onChange={(e) => setPhoneOtpInput(e.target.value)}
+                    placeholder="Ex: 584-291 ou 584291"
+                    className="w-full px-4 py-3 text-center text-lg font-mono font-black tracking-widest border border-slate-300 rounded-xl text-slate-900 bg-slate-50"
+                  />
+                  {phoneOtpError && (
+                    <p className="text-[11px] text-rose-600 font-semibold mt-1">{phoneOtpError}</p>
+                  )}
+                  {phoneOtpSuccess && (
+                    <p className="text-[11px] text-emerald-700 font-semibold mt-1">{phoneOtpSuccess}</p>
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <button 
+                    type="button"
+                    onClick={() => setPhoneVerifyStep('input')}
+                    className="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl"
+                  >
+                    Corriger le numéro
+                  </button>
+                  <button 
+                    type="button"
+                    onClick={() => {
+                      const cleanInput = phoneOtpInput.replace(/[^0-9]/g, '');
+                      const cleanGen = phoneGeneratedOtp.replace(/[^0-9]/g, '');
+                      if (cleanInput !== cleanGen && cleanInput.length < 6) {
+                        setPhoneOtpError('Code OTP incorrect. Veuillez réessayer ou copier le code démo.');
+                        return;
+                      }
+                      const fullNumber = `${phoneVerifyCountryCode} ${phoneVerifyNumberInput}`;
+                      setUserPhone(fullNumber);
+                      setUserPhoneVerified(true);
+                      setUserPhoneVerifiedMethod(phoneVerifyChannel === 'whatsapp' ? 'WhatsApp Business OTP' : 'SMS International');
+                      setUserPhoneVerifiedAt(new Date().toLocaleDateString('fr-FR'));
+                      setPhoneOtpSuccess('Numéro vérifié et certifié avec succès !');
+                      setTimeout(() => {
+                        setPhoneOtpModalOpen(false);
+                      }, 1200);
+                    }}
+                    className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    Valider et Certifier le Numéro
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <footer className="border-t border-slate-200 bg-white py-6 mt-16 mb-16 md:mb-0 text-center text-xs text-slate-500">
         <p>© 2026 SenePrime ML Agro-Invest. Opérationnel à Bamako, Sikasso, Ségou, Mopti & Koulikoro, Mali. Tous droits réservés.</p>
       </footer>
+
+      {/* Barre d'onglets inférieure fixe pour Téléphone (Phone View Bottom Bar) */}
+      <nav 
+        aria-label="Navigation mobile rapide"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-1.5 px-2 flex items-center justify-around shadow-2xl safe-area-bottom"
+      >
+        <button
+          onClick={() => setActiveTab('concept')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
+            activeTab === 'concept' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <span className="text-base leading-none">✨</span>
+          <span className="text-[10px] mt-0.5 font-medium">Concept</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('discover')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
+            activeTab === 'discover' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <Sprout className={`w-4 h-4 ${activeTab === 'discover' ? 'text-emerald-700' : 'text-slate-500'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">Projets</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('map')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
+            activeTab === 'map' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <MapPin className={`w-4 h-4 ${activeTab === 'map' ? 'text-emerald-700' : 'text-slate-500'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">GPS</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('tontine')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
+            activeTab === 'tontine' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <HandCoins className={`w-4 h-4 ${activeTab === 'tontine' ? 'text-emerald-700' : 'text-slate-500'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">Tontine</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('portfolio')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
+            activeTab === 'portfolio' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <BarChart3 className={`w-4 h-4 ${activeTab === 'portfolio' ? 'text-emerald-700' : 'text-slate-500'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">Portefeuille</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
+            activeTab === 'profile' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <UserCheck className={`w-4 h-4 ${activeTab === 'profile' ? 'text-emerald-700' : 'text-slate-500'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">Profil</span>
+        </button>
+      </nav>
 
       {/* Indicateur de connectivité PWA Hors-Ligne */}
       <OfflineIndicator />

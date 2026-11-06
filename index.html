@@ -3,6 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Chrome extension request-interceptor compatibility shim:
+      // Provide a setter for window.fetch so browser extensions that assign window.fetch do not throw
+      // "TypeError: Cannot set property fetch of #<Window> which has only a getter"
+      (function() {
+        try {
+          var originalFetch = window.fetch ? window.fetch.bind(window) : null;
+          Object.defineProperty(window, 'fetch', {
+            get: function() {
+              return originalFetch;
+            },
+            set: function(val) {
+              originalFetch = val;
+            },
+            configurable: true,
+            enumerable: true
+          });
+        } catch (e) {}
+
+        // Prevent external third-party extension errors from crashing the page
+        window.addEventListener('error', function(event) {
+          if (
+            (event && event.filename && event.filename.indexOf('chrome-extension://') !== -1) ||
+            (event && event.message && event.message.indexOf('Cannot set property fetch') !== -1)
+          ) {
+            if (event.preventDefault) event.preventDefault();
+            if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+            return true;
+          }
+        }, true);
+      })();
+    </script>
     <title>SenePrime ML - Investissement Agricole & Tontines Solidaires au Mali</title>
     <meta name="theme-color" content="#064e3b" />
     <meta name="mobile-web-app-capable" content="yes" />
