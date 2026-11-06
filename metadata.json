@@ -1,0 +1,6 @@
+{
+  "name": "SikaMali",
+  "description": "Malian Agro-Industrial Crowdfunding & Investment Platform with GPS site visits, e-contracts, automated dividend distribution, real-time PM chat, and ROI tracking.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
