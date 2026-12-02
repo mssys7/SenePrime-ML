@@ -53,7 +53,7 @@ export default defineConfig(() => {
           ]
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jfif,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,jfif,woff,woff2}'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/images\.unsplash\.com\/.*/i,
@@ -81,9 +81,23 @@ export default defineConfig(() => {
       'process.env.GOOGLE_MAPS_API_KEY': JSON.stringify(process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || ''),
     },
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react/jsx-runtime',
+        '@vis.gl/react-google-maps',
+        'lucide-react',
+        'jspdf',
+        'html2canvas',
+        'qrcode',
+        'canvas-confetti',
+      ],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

@@ -11,8 +11,16 @@ import {
   MapPin, Compass, Layers, ExternalLink, TrendingUp, CheckCircle2, 
   Sprout, Award, Eye, ShieldCheck, Navigation, Sparkles, ZoomIn,
   ZoomOut, Maximize2, Minimize2, DollarSign, Calendar, User, Phone, Mail,
-  Filter, Check, Copy, ChevronRight, X
+  Filter, Check, Copy, ChevronRight, ChevronLeft, X, Search, Share2, 
+  CloudSun, MessageCircle, Sliders, Activity, Leaf
 } from 'lucide-react';
+import { 
+  getWhatsAppShareUrl, 
+  getRegionWeather, 
+  calculateExpectedReturn 
+} from '../utils/investmentCalc';
+import { ParcelPolygonLayer } from './ParcelPolygonLayer';
+import { WeatherNdviWidget } from './WeatherNdviWidget';
 
 export interface GpsProject {
   id: string;
@@ -21,6 +29,8 @@ export interface GpsProject {
   location: string;
   region: string;
   sharePrice: number;
+  totalShares?: number;
+  fundedShares?: number;
   expectedRoi: number;
   durationMonths: number;
   status: string;
@@ -49,6 +59,8 @@ interface GpsTerrainMapProps {
   formatCurrency: (amount: number) => string;
   onOpenProjectDetail: (project: GpsProject) => void;
   onOpenInvestModal: (project: GpsProject) => void;
+  focusedProjectId?: string | null;
+  focusNonce?: number;
 }
 
 // Controller component to smoothly pan and zoom to coordinates
@@ -74,7 +86,9 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
   investments,
   formatCurrency,
   onOpenProjectDetail,
-  onOpenInvestModal
+  onOpenInvestModal,
+  focusedProjectId = null,
+  focusNonce = 0
 }) => {
   // Filter mode: 'all' = all farms, 'invested' = only my investments, 'opportunities' = other open opportunities
   const [filterMode, setFilterMode] = useState<'all' | 'invested' | 'opportunities'>('all');
@@ -85,7 +99,7 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
   const investedProjectIds = new Set(investments.map(inv => inv.projectId));
 
   // Initialize selected project to the user's first investment if available, else first project
-  const initialProjectId = investments.length > 0 ? investments[0].projectId : (projects[0]?.id || null);
+  const initialProjectId = focusedProjectId || (investments.length > 0 ? investments[0].projectId : (projects[0]?.id || null));
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initialProjectId);
   
   // Camera control state
@@ -98,8 +112,26 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showDrawerInFullscreen, setShowDrawerInFullscreen] = useState<boolean>(true);
   const [showDetailsDrawer, setShowDetailsDrawer] = useState<boolean>(true);
-  // Map visibility state (hidden by default until opened or project clicked)
-  const [isMapVisible, setIsMapVisible] = useState<boolean>(false);
+  // Map visibility state (opens immediately if deep-linked via focusedProjectId)
+  const [isMapVisible, setIsMapVisible] = useState<boolean>(Boolean(focusedProjectId));
+  // Search query on map
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  // Quick ROI simulation on parcel drawer
+  const [simulatedShares, setSimulatedShares] = useState<number>(2);
+
+  useEffect(() => {
+    if (!focusedProjectId) return;
+    const match = projects.find((p) => p.id === focusedProjectId);
+    if (!match) return;
+    setFilterMode('all');
+    setSelectedCategory('Tous');
+    setIsMapVisible(true);
+    setShowDetailsDrawer(true);
+    setSelectedProjectId(match.id);
+    setPanTarget(match.gpsCoords);
+    setTargetZoom(15);
+    setIsCloseZoomActive(true);
+  }, [focusedProjectId, focusNonce, projects]);
 
   const toggleFullscreen = () => {
     if (!isFullscreen) {
@@ -159,7 +191,7 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
     return () => clearTimeout(timer);
   }, [isFullscreen]);
 
-  // Filtered projects
+  // Filtered projects with category, investment status and search query
   const displayedProjects = projects.filter(project => {
     const isInvested = investedProjectIds.has(project.id);
     
@@ -170,6 +202,17 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
     // Category match
     if (selectedCategory !== 'Tous' && project.category !== selectedCategory) return false;
 
+    // Search query match
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      const match = 
+        project.name.toLowerCase().includes(q) ||
+        project.region.toLowerCase().includes(q) ||
+        project.location.toLowerCase().includes(q) ||
+        project.category.toLowerCase().includes(q);
+      if (!match) return false;
+    }
+
     return true;
   });
 
@@ -178,7 +221,7 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
     ? investments.find(inv => inv.projectId === selectedProject.id) 
     : null;
 
-  // Handler to select and center on a project
+  // Handler to select and center on a project with auto-scroll
   const handleSelectProject = (project: GpsProject, closeZoom = false) => {
     setIsMapVisible(true);
     setSelectedProjectId(project.id);
@@ -191,7 +234,26 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
       setTargetZoom(12);
       setIsCloseZoomActive(false);
     }
+    // Auto-scroll to map smoothly
+    setTimeout(() => {
+      mapContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 120);
   };
+
+  const handleNextProject = () => {
+    if (displayedProjects.length === 0) return;
+    const currentIndex = displayedProjects.findIndex(p => p.id === selectedProjectId);
+    const nextIndex = (currentIndex + 1) % displayedProjects.length;
+    handleSelectProject(displayedProjects[nextIndex], isCloseZoomActive);
+  };
+
+  const handlePrevProject = () => {
+    if (displayedProjects.length === 0) return;
+    const currentIndex = displayedProjects.findIndex(p => p.id === selectedProjectId);
+    const prevIndex = (currentIndex - 1 + displayedProjects.length) % displayedProjects.length;
+    handleSelectProject(displayedProjects[prevIndex], isCloseZoomActive);
+  };
+
 
   // Toggle close zoom for currently selected project
   const toggleCloseZoom = () => {
@@ -411,22 +473,62 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
           {showDetailsDrawer && (
             <div className="lg:col-span-5 xl:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-h-[640px] sticky top-20 animate-fadeIn">
           {/* En-tête de l'onglet gauche */}
-          <div className="p-4 bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950 text-white flex items-center justify-between border-b border-white/10">
-            <div className="flex items-center gap-2">
+          <div className="p-3.5 bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950 text-white flex items-center justify-between border-b border-white/10">
+            <div className="flex items-center gap-2 min-w-0">
               <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span className="font-extrabold text-xs uppercase tracking-wider">
-                {selectedInvestment ? 'Détails de mon Investissement' : 'Fiche de la Parcelle Épinglée'}
-              </span>
+              <div className="min-w-0">
+                <span className="font-extrabold text-xs uppercase tracking-wider block truncate">
+                  {selectedInvestment ? 'Mon Investissement' : 'Fiche de la Parcelle'}
+                </span>
+                {displayedProjects.length > 0 && selectedProject && (
+                  <span className="text-[10px] text-slate-400">
+                    Parcelle {displayedProjects.findIndex(p => p.id === selectedProjectId) + 1} sur {displayedProjects.length}
+                  </span>
+                )}
+              </div>
             </div>
-            {selectedProject && (
-              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                selectedInvestment 
-                  ? 'bg-amber-400 text-slate-950' 
-                  : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-              }`}>
-                {selectedInvestment ? 'Investi ✓' : 'Opportunité'}
-              </span>
-            )}
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {displayedProjects.length > 1 && (
+                <div className="flex items-center gap-1 bg-white/10 p-0.5 rounded-lg border border-white/10">
+                  <button
+                    type="button"
+                    onClick={handlePrevProject}
+                    title="Parcelle précédente"
+                    className="p-1 hover:bg-white/20 rounded transition-colors text-slate-300 hover:text-white"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextProject}
+                    title="Parcelle suivante"
+                    className="p-1 hover:bg-white/20 rounded transition-colors text-slate-300 hover:text-white"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {selectedProject && (
+                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                  selectedInvestment 
+                    ? 'bg-amber-400 text-slate-950' 
+                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                }`}>
+                  {selectedInvestment ? 'Investi' : 'Opportunité'}
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowDetailsDrawer(false)}
+                title="Masquer les détails (pleine carte)"
+                className="p-1 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors ml-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Corps de l'onglet gauche */}
@@ -534,6 +636,33 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
                   </button>
                 </div>
 
+                {/* Météo Régionale en Direct */}
+                {(() => {
+                  const weather = getRegionWeather(selectedProject.region);
+                  return (
+                    <div className="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3 flex items-center justify-between text-xs shadow-2xs">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                          <CloudSun className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-extrabold text-slate-900 text-xs">{weather.temp}°C</span>
+                            <span className="text-[11px] text-slate-600 font-medium">· {weather.condition}</span>
+                          </div>
+                          <span className="text-[10px] text-slate-500 block">{weather.season} · Humidité {weather.humidity}%</span>
+                        </div>
+                      </div>
+                      <span className="text-[9px] font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full border border-amber-300/60 uppercase tracking-wide">
+                        Climat
+                      </span>
+                    </div>
+                  );
+                })()}
+
+                {/* Widget Dynamique Agro-Météo & Indice NDVI Satellite par Parcelle */}
+                <WeatherNdviWidget projectId={selectedProject.id} compact />
+
                 {/* Bloc Financier pour les Investissements Détenus */}
                 {selectedInvestment ? (
                   <div className="bg-gradient-to-br from-amber-50 to-amber-100/60 border border-amber-300 p-4 rounded-2xl space-y-2.5 shadow-xs">
@@ -563,8 +692,8 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
                     </div>
                   </div>
                 ) : (
-                  /* Bloc Opportunité pour les Projets Disponibles */
-                  <div className="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl space-y-3">
+                  /* Bloc Opportunité avec Simulateur ROI Intégré */
+                  <div className="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl space-y-3 shadow-2xs">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-extrabold text-emerald-950">Opportunité d'Investissement</span>
                       <span className="text-[11px] font-mono font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-emerald-200">
@@ -572,25 +701,63 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-white p-2 rounded-xl border border-emerald-100">
-                        <span className="text-[10px] text-slate-500 block">Prix de la Part</span>
-                        <span className="font-mono font-bold text-slate-900">{formatCurrency(selectedProject.sharePrice)}</span>
+                    {/* Simulateur interactif de gains pour cette parcelle */}
+                    <div className="bg-white p-3 rounded-xl border border-emerald-100 space-y-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-slate-600 font-semibold flex items-center gap-1">
+                          <Sliders className="w-3 h-3 text-emerald-600" /> Simuler {simulatedShares} part{simulatedShares > 1 ? 's' : ''} :
+                        </span>
+                        <span className="font-mono font-bold text-slate-900">
+                          {formatCurrency(selectedProject.sharePrice * simulatedShares)}
+                        </span>
                       </div>
-                      <div className="bg-white p-2 rounded-xl border border-emerald-100">
-                        <span className="text-[10px] text-slate-500 block">Cycle Cultural</span>
-                        <span className="font-mono font-bold text-slate-900">{selectedProject.durationMonths} Mois</span>
-                      </div>
+
+                      <input 
+                        type="range"
+                        min="1"
+                        max="10"
+                        value={simulatedShares}
+                        onChange={(e) => setSimulatedShares(Number(e.target.value))}
+                        className="w-full accent-emerald-600 cursor-pointer h-1.5 bg-slate-100 rounded-lg"
+                      />
+
+                      {(() => {
+                        const { profit, totalReturn } = calculateExpectedReturn(
+                          selectedProject.sharePrice * simulatedShares, 
+                          selectedProject.expectedRoi
+                        );
+                        return (
+                          <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100">
+                            <span className="text-slate-500">Bénéfice estimé :</span>
+                            <span className="font-mono font-bold text-emerald-700">
+                              +{formatCurrency(profit)} (Total: {formatCurrency(totalReturn)})
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onOpenInvestModal(selectedProject)}
-                      className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5"
-                    >
-                      <DollarSign className="w-3.5 h-3.5" />
-                      Souscrire à ce Projet
-                    </button>
+                    {(() => {
+                      const isFull =
+                        typeof selectedProject.totalShares === 'number' &&
+                        typeof selectedProject.fundedShares === 'number' &&
+                        selectedProject.fundedShares >= selectedProject.totalShares;
+                      return (
+                        <button
+                          type="button"
+                          disabled={isFull}
+                          onClick={() => !isFull && onOpenInvestModal(selectedProject)}
+                          className={`w-full py-2.5 font-bold text-xs rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5 ${
+                            isFull
+                              ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                              : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
+                          }`}
+                        >
+                          <DollarSign className="w-3.5 h-3.5" />
+                          {isFull ? '100% Financé' : 'Souscrire à ce Projet'}
+                        </button>
+                      );
+                    })()}
                   </div>
                 )}
 
@@ -622,22 +789,42 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
                 </div>
 
                 {/* Boutons d'action rapides */}
-                <div className="flex gap-2 pt-1 border-t border-slate-100">
+                <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-100">
                   <a
                     href={`https://www.google.com/maps/dir/?api=1&destination=${selectedProject.gpsCoords.lat},${selectedProject.gpsCoords.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border text-center flex items-center justify-center gap-1.5 transition-colors"
+                    className="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold rounded-xl border text-center flex items-center justify-center gap-1 transition-colors"
+                    title="Itinéraire Google Maps"
                   >
-                    <Navigation className="w-3.5 h-3.5 text-emerald-700" />
-                    Itinéraire GPS
+                    <Navigation className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span>Itinéraire</span>
                   </a>
+
+                  <a
+                    href={getWhatsAppShareUrl(
+                      selectedProject.name,
+                      selectedProject.location,
+                      selectedProject.gpsCoords.lat,
+                      selectedProject.gpsCoords.lng,
+                      selectedProject.sharePrice
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-2 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold rounded-xl border border-emerald-200 text-center flex items-center justify-center gap-1 transition-colors"
+                    title="Partager les coordonnées sur WhatsApp"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>WhatsApp</span>
+                  </a>
+
                   <button
                     type="button"
                     onClick={() => onOpenProjectDetail(selectedProject)}
-                    className="flex-1 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl text-center transition-colors shadow-sm"
+                    className="py-2 px-2 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold rounded-xl text-center transition-colors shadow-sm flex items-center justify-center gap-1"
                   >
-                    Fiche & Photos
+                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                    <span>Photos</span>
                   </button>
                 </div>
               </>
@@ -668,16 +855,42 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
               : 'col-span-1 bg-slate-900 rounded-3xl overflow-hidden shadow-xl border border-slate-200 relative min-h-[580px] h-[720px] w-full transition-all'
           }
         >
-          {/* Bouton flottant pour réafficher les détails s'ils sont masqués */}
-          {!showDetailsDrawer && !isFullscreen && (
-            <button
-              type="button"
-              onClick={() => setShowDetailsDrawer(true)}
-              className="absolute top-4 left-4 z-20 px-3.5 py-2 bg-white/95 backdrop-blur-md text-slate-900 rounded-2xl shadow-xl border border-slate-200 text-xs font-bold flex items-center gap-2 hover:bg-white transition-all cursor-pointer animate-fadeIn"
-            >
-              <Eye className="w-4 h-4 text-emerald-600" />
-              <span>Afficher les Détails de la Parcelle</span>
-            </button>
+          {/* Barre de recherche et affichage des détails style Google Maps */}
+          {!isFullscreen && (
+            <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 max-w-[calc(100%-64px)]">
+              {!showDetailsDrawer && (
+                <button
+                  type="button"
+                  onClick={() => setShowDetailsDrawer(true)}
+                  className="px-2.5 py-1.5 bg-white/95 backdrop-blur-md text-slate-900 rounded-xl shadow-lg border border-slate-200 text-xs font-bold flex items-center gap-1 hover:bg-white transition-all cursor-pointer animate-fadeIn shrink-0"
+                  title="Afficher les détails de la parcelle"
+                >
+                  <Eye className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="hidden sm:inline">Détails</span>
+                </button>
+              )}
+
+              {/* Recherche intégrée à la carte */}
+              <div className="relative shadow-lg rounded-xl flex-1 min-w-[130px] max-w-[240px]">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Rechercher..."
+                  className="w-full pl-7 pr-6 py-1 bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-1.5 top-1.5 text-slate-400 hover:text-slate-600"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            </div>
           )}
           {/* Barre supérieure en mode plein écran */}
           {isFullscreen && (
@@ -845,6 +1058,16 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
                 targetZoom={targetZoom} 
               />
 
+              {/* Parcelles cadastrales délimitées avec géométrie polygonale */}
+              <ParcelPolygonLayer
+                selectedProjectId={selectedProjectId}
+                investedProjectIds={investedProjectIds}
+                onSelectProject={(id) => {
+                  const proj = projects.find(p => p.id === id);
+                  if (proj) handleSelectProject(proj, true);
+                }}
+              />
+
               {/* Marqueurs Google Maps avec AdvancedMarker */}
               {displayedProjects.map((project) => {
                 const isInvested = investedProjectIds.has(project.id);
@@ -958,8 +1181,20 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
             </div>
           </div>
 
-          {/* Contrôle flottant de zoom direct et plein écran sur la carte */}
+          {/* Contrôle flottant de zoom direct, plein écran et fermeture sur la carte */}
           <div className={`absolute ${isFullscreen ? 'top-16' : 'top-4'} right-4 z-20 flex flex-col gap-2`}>
+            {/* Bouton pour fermer / masquer la carte */}
+            {!isFullscreen && (
+              <button
+                type="button"
+                onClick={() => setIsMapVisible(false)}
+                title="Masquer la Carte Google Maps"
+                className="p-2.5 bg-white/95 backdrop-blur-md text-slate-700 hover:text-rose-600 rounded-xl shadow-lg border border-slate-200 text-xs font-bold flex items-center justify-center hover:bg-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+
             {/* Bouton Plein Écran direct sur la carte */}
             <button
               type="button"
@@ -990,6 +1225,39 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
               🇲🇱
             </button>
           </div>
+
+          {/* Bandeau flottant inférieur pour basculer rapidement entre parcelles */}
+          {selectedProject && (!showDetailsDrawer || isFullscreen) && (
+            <div className="absolute bottom-4 inset-x-0 mx-auto w-fit z-20 flex items-center gap-2 bg-slate-950/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/10 shadow-2xl text-white animate-fadeIn">
+              <button
+                type="button"
+                onClick={handlePrevProject}
+                className="p-1 hover:bg-white/15 rounded-lg transition-colors cursor-pointer"
+                title="Parcelle précédente"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <div className="text-center px-2">
+                <span className="font-bold text-xs block leading-tight truncate max-w-[180px] sm:max-w-xs">{selectedProject.name}</span>
+                <span className="text-[10px] text-emerald-400">{selectedProject.location} · {selectedProject.region}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleNextProject}
+                className="p-1 hover:bg-white/15 rounded-lg transition-colors cursor-pointer"
+                title="Parcelle suivante"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowDetailsDrawer(true)}
+                className="ml-1 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Fiche</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
       )}
