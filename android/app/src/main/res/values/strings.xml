@@ -1,7 +1,7 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SenePrime ML</string>
     <string name="title_activity_main">SenePrime ML</string>
-    <string name="package_name">ml.seneprime.app</string>
-    <string name="custom_url_scheme">ml.seneprime.app</string>
+    <string name="tagline">Agro-Investissement</string>
+    <string name="escrow_banner">Fonds sécurisés sous séquestre notarié (UEMOA) · Takaful &amp; Tontine Halal</string>
 </resources>

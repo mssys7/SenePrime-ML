@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SenePrime ML</string>
+    <string name="title_activity_main">SenePrime ML</string>
+    <string name="tagline">Agri-Investment</string>
+    <string name="escrow_banner">Funds secured under notary escrow (WAEMU) · 100% Halal Takaful &amp; Tontine</string>
+</resources>
