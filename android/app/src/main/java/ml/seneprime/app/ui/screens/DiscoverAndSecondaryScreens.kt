@@ -79,6 +79,7 @@ import ml.seneprime.app.ui.theme.Slate900
 import ml.seneprime.app.ui.theme.Slate950
 import ml.seneprime.app.util.AppStrings
 import ml.seneprime.app.util.Formatters
+import ml.seneprime.app.util.tr
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -223,7 +224,7 @@ fun DiscoverScreen(
                                 modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
                             ) {
                                 Text(
-                                    text = if (isFullyFunded) "✓ 100% Financé" else "$remainingShares parts dispo",
+                                    text = if (isFullyFunded) "✓ " + tr("100% Financé", "100% Funded") else "$remainingShares " + tr("parts dispo", "shares left"),
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 10.sp,
@@ -243,7 +244,7 @@ fun DiscoverScreen(
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(proj.region, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Emerald600)
                                 }
-                                Text("${proj.investorCount} investisseurs", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${proj.investorCount} " + tr("investisseurs", "investors"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             Text(proj.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -291,9 +292,9 @@ fun DiscoverScreen(
                                     modifier = Modifier.fillMaxWidth().padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceAround
                                 ) {
-                                    MetaCol("Part", formatCurrency(proj.sharePrice))
-                                    MetaCol("Durée", "${proj.durationMonths} mois")
-                                    MetaCol("Risque", proj.riskLevel)
+                                    MetaCol(tr("Part", "Share"), formatCurrency(proj.sharePrice))
+                                    MetaCol(tr("Durée", "Term"), "${proj.durationMonths} " + tr("mois", "mo"))
+                                    MetaCol(tr("Risque", "Risk"), proj.riskLevel)
                                 }
                             }
 
@@ -374,17 +375,17 @@ fun SecondaryMarketScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Marché Secondaire & Liquidité", color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(tr("Marché Secondaire & Liquidité", "Secondary Market & Liquidity"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
                 Text(
-                    "Rachetez des parts en cours de campagne ou publiez vos parts en cession avant échéance sous séquestre notarié.",
+                    tr("Rachetez des parts en cours de campagne ou publiez vos parts en cession avant échéance sous séquestre notarié.", "Acquire shares mid-campaign or list your shares for early exit under notary escrow."),
                     color = Color(0xFFCBD5E1),
                     fontSize = 12.sp
                 )
             }
         }
 
-        Text("Offres de Parts Disponibles (${listings.size})", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        Text(tr("Offres de Parts Disponibles", "Available Share Listings") + " (${listings.size})", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
 
         if (listings.isEmpty()) {
             Surface(
@@ -520,9 +521,9 @@ fun ShopScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.ShoppingCart, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Pré-commandes Fermes & Bio", color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(tr("Pré-commandes Fermes & Bio", "Farm & Organic Pre-Orders"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
-                Text("Achetez directement les récoltes de nos coopératives maliennes avant mise sur le marché.", color = Color(0xFFD1FAE5), fontSize = 12.sp)
+                Text(tr("Achetez directement les récoltes de nos coopératives maliennes avant mise sur le marché.", "Buy harvests directly from Malian farming cooperatives ahead of harvest release."), color = Color(0xFFD1FAE5), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Retrait Bamako", "Livraison Proche").forEach { mode ->
                         val act = deliveryMode == mode

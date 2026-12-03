@@ -51,6 +51,7 @@ import {
   purchaseSecondaryListing,
 } from './utils/portfolioActions';
 import { clearPersistedDemoData, usePersistedState } from './hooks/usePersistedState';
+import { WEB_DICT, WebLanguage } from './utils/i18n';
 
 import { ConceptSection } from './features/ConceptSection';
 import { DiscoverSection } from './features/DiscoverSection';
@@ -125,6 +126,13 @@ export default function App() {
       ? 'dark'
       : 'light'
   );
+
+  const [lang, setLang] = usePersistedState<WebLanguage>('lang', 'fr');
+  const dict = WEB_DICT[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     const isDark = theme === 'dark';
@@ -708,17 +716,12 @@ export default function App() {
       <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 text-emerald-100 px-3 py-2 text-[11px] sm:text-xs font-medium text-center flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4 border-b border-emerald-800/40 shadow-xs">
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          Fonds sécurisés sous <strong className="text-white">séquestre notarié (UEMOA)</strong>
-        </span>
-        <span className="hidden sm:inline text-emerald-600">·</span>
-        <span className="flex items-center gap-1.5">
-          <HandCoins className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          Takaful &amp; Tontine Agricole <strong className="text-emerald-300">100% Halal</strong>
+          {dict.escrowBanner}
         </span>
       </div>
 
       {/* Barre de Navigation Supérieure */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-2xs">
         {/* Rangée 1 : Logo & Actions Rapides */}
         <div className="px-2 sm:px-6 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 sm:gap-3 w-full">
           <button
@@ -734,11 +737,11 @@ export default function App() {
               />
             </div>
             <div className="min-w-0">
-              <span className="text-xs sm:text-lg font-black tracking-tight text-slate-900 block leading-tight truncate">
-                SenePrime <span className="text-emerald-700">ML</span>
+              <span className="text-xs sm:text-lg font-black tracking-tight text-slate-900 dark:text-white block leading-tight truncate">
+                SenePrime <span className="text-emerald-700 dark:text-emerald-400">ML</span>
               </span>
-              <span className="hidden sm:block text-[9px] sm:text-[10px] text-emerald-700 font-semibold tracking-wide uppercase">
-                Agro-Investissement
+              <span className="hidden sm:block text-[9px] sm:text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold tracking-wide uppercase">
+                {dict.tagline}
               </span>
             </div>
           </button>
@@ -749,10 +752,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('concept')}
-                className="p-1.5 sm:px-2.5 sm:py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] sm:text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 shrink-0 cursor-pointer"
-                title="Retour au Concept"
+                className="p-1.5 sm:px-2.5 sm:py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 text-slate-700 text-[10px] sm:text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 shrink-0 cursor-pointer"
+                title={dict.back}
               >
-                <ArrowLeft className="w-3.5 h-3.5" /> <span className="hidden md:inline">Retour</span>
+                <ArrowLeft className="w-3.5 h-3.5" /> <span className="hidden md:inline">{dict.back}</span>
               </button>
             )}
 
@@ -775,10 +778,19 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => setLang((prev) => (prev === 'fr' ? 'en' : 'fr'))}
+              aria-label="Changer de langue / Switch language"
+              className="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-xs font-mono font-extrabold rounded-lg transition-colors shrink-0 cursor-pointer"
+            >
+              {lang === 'fr' ? 'FR' : 'EN'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+              aria-label={theme === 'dark' ? dict.lightMode : dict.darkMode}
               aria-pressed={theme === 'dark'}
-              title={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+              title={theme === 'dark' ? dict.lightMode : dict.darkMode}
               className="p-1.5 sm:px-2.5 sm:py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center justify-center gap-1 cursor-pointer"
             >
               {theme === 'dark' ? (
@@ -786,7 +798,7 @@ export default function App() {
               ) : (
                 <Moon className="w-3.5 h-3.5 text-slate-700 shrink-0" />
               )}
-              <span className="hidden lg:inline">{theme === 'dark' ? 'Clair' : 'Sombre'}</span>
+              <span className="hidden lg:inline">{theme === 'dark' ? dict.lightMode : dict.darkMode}</span>
             </button>
 
             <button
@@ -797,11 +809,10 @@ export default function App() {
                   ? 'bg-emerald-700 text-white ring-2 ring-emerald-500'
                   : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
               }`}
-              title="Mon Profil"
+              title={dict.profile}
             >
               <UserCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden md:inline">Mon </span>
-              <span className="hidden sm:inline">Profil</span>
+              <span className="hidden sm:inline">{dict.profile}</span>
             </button>
 
             <button
@@ -812,9 +823,9 @@ export default function App() {
                   ? 'bg-slate-900 text-white ring-2 ring-emerald-500'
                   : 'bg-slate-900 text-white hover:bg-slate-800'
               }`}
-              title="Administration"
+              title={dict.admin}
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" /> <span className="hidden sm:inline">Admin</span>
+              <Settings className="w-3.5 h-3.5 shrink-0" /> <span className="hidden sm:inline">{dict.admin}</span>
             </button>
 
             <PWAInstallButton compact />
@@ -823,18 +834,18 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab('discover')}
               className="px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-xs whitespace-nowrap shrink-0 flex items-center gap-1 cursor-pointer"
-              title="Investir dans les Projets"
+              title={dict.exploreProjects}
             >
-              <TrendingUp className="w-3.5 h-3.5 shrink-0" /> <span>Investir</span>
+              <TrendingUp className="w-3.5 h-3.5 shrink-0" /> <span>{lang === 'en' ? 'Invest' : 'Investir'}</span>
             </button>
           </div>
         </div>
 
-        {/* Rangée 2 : Barre d'onglets (Concept/Projets/Tontine/Portefeuille/GPS/Admin en PC uniquement `hidden lg:flex`, autres visibles partout) */}
-        <div className="w-full bg-slate-50/95 border-t border-slate-200/80 px-2 sm:px-6 py-1.5 shadow-xs overflow-hidden">
+        {/* Rangée 2 : Barre d'onglets */}
+        <div className="w-full bg-slate-50/95 dark:bg-slate-900/95 border-t border-slate-200/80 dark:border-slate-800 px-2 sm:px-6 py-1.5 shadow-xs overflow-hidden">
           <nav
             ref={navScrollRef}
-            className="flex items-center gap-1.5 sm:gap-2 p-1 bg-white rounded-2xl border border-slate-200/90 overflow-x-auto min-w-0 w-full scrollbar-none shadow-inner scroll-smooth"
+            className="flex items-center gap-1.5 sm:gap-2 p-1 bg-white dark:bg-slate-950 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-x-auto min-w-0 w-full scrollbar-none shadow-inner scroll-smooth"
           >
             <button
               type="button"
@@ -843,10 +854,10 @@ export default function App() {
               className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'concept'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>✨</span> <span>Concept</span>
+              <span>✨</span> <span>{dict.tabs.concept}</span>
             </button>
             <button
               type="button"
@@ -855,10 +866,10 @@ export default function App() {
               className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'discover'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>🌱</span> <span>Projets</span>
+              <span>🌱</span> <span>{dict.tabs.discover}</span>
             </button>
             <button
               type="button"
@@ -867,10 +878,10 @@ export default function App() {
               className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'diaspora'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>🌍</span> <span>Diaspora</span>
+              <span>🌍</span> <span>{dict.tabs.diaspora}</span>
             </button>
             <button
               type="button"
@@ -879,10 +890,10 @@ export default function App() {
               className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'secondary'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>🔄</span> <span>Marché Secondaire</span>
+              <span>🔄</span> <span>{dict.tabs.secondary}</span>
             </button>
             <button
               type="button"
@@ -891,10 +902,10 @@ export default function App() {
               className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'takaful'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>☪️</span> <span>Takaful (Islamique)</span>
+              <span>☪️</span> <span>{dict.tabs.takaful}</span>
             </button>
             <button
               type="button"
@@ -903,10 +914,10 @@ export default function App() {
               className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'tontine'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>🤝</span> <span>Tontine Halal</span>
+              <span>🤝</span> <span>{dict.tabs.tontine}</span>
             </button>
             <button
               type="button"
@@ -915,10 +926,10 @@ export default function App() {
               className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'shop'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>🛒</span> <span>Pré-commandes Bio</span>
+              <span>🛒</span> <span>{dict.tabs.shop}</span>
             </button>
             <button
               type="button"
@@ -927,10 +938,10 @@ export default function App() {
               className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'portfolio'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>💼</span> <span>Portefeuille</span>
+              <span>💼</span> <span>{dict.tabs.portfolio}</span>
             </button>
             <button
               type="button"
@@ -939,10 +950,10 @@ export default function App() {
               className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'map'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>📍</span> <span>GPS Terrains</span>
+              <span>📍</span> <span>{dict.tabs.map}</span>
             </button>
             <button
               type="button"
@@ -951,10 +962,10 @@ export default function App() {
               className={`px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'chat'
                   ? 'bg-emerald-700 text-white font-bold shadow-xs shadow-emerald-900/25 ring-1 ring-emerald-800'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <span>💬</span> <span>Chat</span>
+              <span>💬</span> <span>{dict.tabs.chat}</span>
             </button>
             <button
               type="button"
@@ -963,10 +974,10 @@ export default function App() {
               className={`hidden lg:flex px-3 py-1.5 text-xs rounded-xl font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 activeTab === 'admin'
                   ? 'bg-slate-900 text-white font-bold ring-2 ring-emerald-500 shadow-xs'
-                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/80'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800'
               }`}
             >
-              <Settings className="w-3.5 h-3.5" /> <span>Admin</span>
+              <Settings className="w-3.5 h-3.5" /> <span>{dict.tabs.admin}</span>
             </button>
           </nav>
         </div>
@@ -978,6 +989,7 @@ export default function App() {
           <ConceptSection
             projects={projects}
             currency={currency}
+            lang={lang}
             setCurrency={setCurrency}
             setActiveTab={setActiveTab}
             formatCurrency={formatCurrency}
@@ -1154,6 +1166,7 @@ export default function App() {
               formatCurrency={formatCurrency}
               focusedProjectId={focusedMapProjectId}
               focusNonce={mapFocusNonce}
+              quotaExceeded={gmpQuotaExceeded}
               onOpenProjectDetail={(gpsProj) => {
                 const full = projects.find((p) => p.id === gpsProj.id);
                 if (full) handleOpenDetail(full);
@@ -1232,31 +1245,31 @@ export default function App() {
         onVerified={handlePhoneOtpVerified}
       />
 
-      <footer className="border-t border-slate-200 bg-white py-6 mt-16 mb-16 md:mb-0 text-center text-xs text-slate-500 px-4">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 mt-16 mb-16 md:mb-0 text-center text-xs text-slate-500 dark:text-slate-400 px-4">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>
-            © 2026 SenePrime ML Agro-Invest. Opérationnel à Bamako, Sikasso, Ségou, Mopti &amp; Koulikoro, Mali.
+            © 2026 SenePrime ML Agro-Invest. {lang === 'en' ? 'Operating in Bamako, Sikasso, Segou, Mopti & Koulikoro, Mali.' : 'Opérationnel à Bamako, Sikasso, Ségou, Mopti & Koulikoro, Mali.'}
           </p>
           <button
             type="button"
             onClick={() => setActiveTab('compliance')}
-            className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-semibold underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 font-semibold underline cursor-pointer"
           >
-            <Scale className="w-3.5 h-3.5" /> Guide Juridique OHADA, Séquestre &amp; Conformité Charia
+            <Scale className="w-3.5 h-3.5" /> {lang === 'en' ? 'OHADA Legal Guide, Escrow & Sharia Compliance' : 'Guide Juridique OHADA, Séquestre & Conformité Charia'}
           </button>
         </div>
       </footer>
 
       {/* Barre d'onglets inférieure fixe pour Téléphone */}
       <nav
-        aria-label="Navigation mobile rapide"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-1.5 px-2 flex items-center justify-around shadow-2xl safe-area-bottom"
+        aria-label={lang === 'en' ? 'Quick mobile navigation' : 'Navigation mobile rapide'}
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 py-1.5 px-2 flex items-center justify-around shadow-2xl safe-area-bottom"
       >
         <button
           type="button"
           onClick={() => setActiveTab('concept')}
           className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'concept' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+            activeTab === 'concept' ? 'text-emerald-700 font-bold bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
           }`}
         >
           <span className="text-base leading-none">✨</span>
@@ -1267,22 +1280,22 @@ export default function App() {
           type="button"
           onClick={() => setActiveTab('discover')}
           className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'discover' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+            activeTab === 'discover' ? 'text-emerald-700 font-bold bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
           }`}
         >
-          <Sprout className={`w-4 h-4 ${activeTab === 'discover' ? 'text-emerald-700' : 'text-slate-500'}`} />
-          <span className="text-[10px] mt-0.5 font-medium">Projets</span>
+          <Sprout className={`w-4 h-4 ${activeTab === 'discover' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">{dict.tabs.discover}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('map')}
           className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'map' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+            activeTab === 'map' ? 'text-emerald-700 font-bold bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
           }`}
         >
           <div className="relative">
-            <MapPin className={`w-4 h-4 ${activeTab === 'map' ? 'text-emerald-700' : 'text-slate-500'}`} />
+            <MapPin className={`w-4 h-4 ${activeTab === 'map' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`} />
             <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping" />
           </div>
           <span className="text-[10px] mt-0.5 font-medium">GPS</span>
@@ -1292,40 +1305,40 @@ export default function App() {
           type="button"
           onClick={() => setActiveTab('tontine')}
           className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'tontine' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+            activeTab === 'tontine' ? 'text-emerald-700 font-bold bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
           }`}
         >
-          <HandCoins className={`w-4 h-4 ${activeTab === 'tontine' ? 'text-emerald-700' : 'text-slate-500'}`} />
-          <span className="text-[10px] mt-0.5 font-medium">Tontine</span>
+          <HandCoins className={`w-4 h-4 ${activeTab === 'tontine' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">{dict.tabs.tontine}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('portfolio')}
           className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'portfolio' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+            activeTab === 'portfolio' ? 'text-emerald-700 font-bold bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
           }`}
         >
           <div className="relative">
-            <BarChart3 className={`w-4 h-4 ${activeTab === 'portfolio' ? 'text-emerald-700' : 'text-slate-500'}`} />
+            <BarChart3 className={`w-4 h-4 ${activeTab === 'portfolio' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`} />
             {myInvestments.length > 0 && (
               <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 bg-amber-400 text-slate-950 text-[9px] font-black rounded-full flex items-center justify-center shadow-2xs">
                 {myInvestments.length}
               </span>
             )}
           </div>
-          <span className="text-[10px] mt-0.5 font-medium">Portefeuille</span>
+          <span className="text-[10px] mt-0.5 font-medium">{dict.tabs.portfolio}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
           className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'profile' ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-slate-500 hover:text-slate-900'
+            activeTab === 'profile' ? 'text-emerald-700 font-bold bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
           }`}
         >
-          <UserCheck className={`w-4 h-4 ${activeTab === 'profile' ? 'text-emerald-700' : 'text-slate-500'}`} />
-          <span className="text-[10px] mt-0.5 font-medium">Profil</span>
+          <UserCheck className={`w-4 h-4 ${activeTab === 'profile' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`} />
+          <span className="text-[10px] mt-0.5 font-medium">{lang === 'en' ? 'Profile' : 'Profil'}</span>
         </button>
       </nav>
 

@@ -21,6 +21,7 @@ import {
 } from '../utils/investmentCalc';
 import { ParcelPolygonLayer } from './ParcelPolygonLayer';
 import { WeatherNdviWidget } from './WeatherNdviWidget';
+import { EsriWebMap } from './EsriWebMap';
 
 export interface GpsProject {
   id: string;
@@ -61,6 +62,7 @@ interface GpsTerrainMapProps {
   onOpenInvestModal: (project: GpsProject) => void;
   focusedProjectId?: string | null;
   focusNonce?: number;
+  quotaExceeded?: boolean;
 }
 
 // Controller component to smoothly pan and zoom to coordinates
@@ -88,7 +90,8 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
   onOpenProjectDetail,
   onOpenInvestModal,
   focusedProjectId = null,
-  focusNonce = 0
+  focusNonce = 0,
+  quotaExceeded = false
 }) => {
   // Filter mode: 'all' = all farms, 'invested' = only my investments, 'opportunities' = other open opportunities
   const [filterMode, setFilterMode] = useState<'all' | 'invested' | 'opportunities'>('all');
@@ -112,8 +115,8 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showDrawerInFullscreen, setShowDrawerInFullscreen] = useState<boolean>(true);
   const [showDetailsDrawer, setShowDetailsDrawer] = useState<boolean>(true);
-  // Map visibility state (opens immediately if deep-linked via focusedProjectId)
-  const [isMapVisible, setIsMapVisible] = useState<boolean>(Boolean(focusedProjectId));
+  // Map visibility state (open immediately on GPS tab)
+  const [isMapVisible, setIsMapVisible] = useState<boolean>(true);
   // Search query on map
   const [searchQuery, setSearchQuery] = useState<string>('');
   // Quick ROI simulation on parcel drawer
@@ -287,10 +290,22 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
     setTimeout(() => setCoordsCopied(false), 2000);
   };
 
-  // Retrieve API Key
-  const apiKey = (typeof process !== 'undefined' && process.env?.GOOGLE_MAPS_API_KEY) || 
-    (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY || 
+  // Retrieve Google Maps API Key (optional; falls back to free Esri Hybrid when empty/quota exceeded)
+  const envApiKey = (typeof process !== 'undefined' && process.env?.GOOGLE_MAPS_API_KEY) ||
+    (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ||
     '';
+  const [serverApiKey, setServerApiKey] = useState<string>(envApiKey);
+  useEffect(() => {
+    if (envApiKey) return;
+    fetch('/api/maps-key')
+      .then((r) => (r.ok ? r.json() : { apiKey: '' }))
+      .then((d) => {
+        if (d?.apiKey) setServerApiKey(d.apiKey);
+      })
+      .catch(() => {});
+  }, [envApiKey]);
+  const apiKey = envApiKey || serverApiKey;
+  const useEsriFallback = !apiKey || quotaExceeded;
 
   const defaultCenter = { lat: 12.8, lng: -6.5 };
 
@@ -1042,17 +1057,30 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
             </div>
           )}
 
-          <APIProvider apiKey={apiKey} libraries={['marker']}>
-            <GoogleMap
-              mapId="DEMO_MAP_ID"
-              defaultCenter={defaultCenter}
-              defaultZoom={7}
-              mapTypeId={mapType}
-              gestureHandling="greedy"
-              disableDefaultUI={false}
-              internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-              className="w-full h-full"
-            >
+          {useEsriFallback ? (
+            <EsriWebMap
+              projects={displayedProjects}
+              investedProjectIds={investedProjectIds}
+              selectedProjectId={selectedProjectId}
+              mapType={mapType}
+              panTarget={panTarget}
+              targetZoom={targetZoom}
+              onSelectProject={(project) => handleSelectProject(project, false)}
+              onResetMali={handleResetCountryView}
+              onZoomSelected={toggleCloseZoom}
+            />
+          ) : (
+            <APIProvider apiKey={apiKey} libraries={['marker']}>
+              <GoogleMap
+                mapId="DEMO_MAP_ID"
+                defaultCenter={defaultCenter}
+                defaultZoom={7}
+                mapTypeId={mapType}
+                gestureHandling="greedy"
+                disableDefaultUI={false}
+                internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
+                className="w-full h-full"
+              >
               <MapController 
                 selectedCoords={panTarget} 
                 targetZoom={targetZoom} 
@@ -1165,8 +1193,9 @@ export const GpsTerrainMap: React.FC<GpsTerrainMapProps> = ({
                   </div>
                 </InfoWindow>
               )}
-            </GoogleMap>
-          </APIProvider>
+              </GoogleMap>
+            </APIProvider>
+          )}
 
           {/* Légende flottante */}
           <div className="absolute bottom-4 left-4 z-10 bg-white/95 backdrop-blur-md p-3 rounded-2xl border border-slate-200 shadow-lg text-[11px] space-y-1.5 max-w-xs">

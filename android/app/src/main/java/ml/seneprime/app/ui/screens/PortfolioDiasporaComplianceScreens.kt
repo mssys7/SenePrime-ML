@@ -68,6 +68,7 @@ import ml.seneprime.app.ui.theme.Emerald900
 import ml.seneprime.app.ui.theme.Emerald950
 import ml.seneprime.app.ui.theme.Slate900
 import ml.seneprime.app.util.Calculators
+import ml.seneprime.app.util.tr
 
 @Composable
 fun PortfolioScreen(
@@ -97,7 +98,7 @@ fun PortfolioScreen(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Capital Engagé", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+                    Text(tr("Capital Engagé", "Invested Capital"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
                     Text(formatCurrency(totalInvested), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
@@ -108,7 +109,7 @@ fun PortfolioScreen(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Revenu Attendu", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+                    Text(tr("Revenu Attendu", "Expected Payout"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
                     Text(formatCurrency(totalExpected), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Emerald600)
                 }
             }
@@ -122,15 +123,15 @@ fun PortfolioScreen(
         ) {
             Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("Liquidité Immédiate", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
-                    Text("Marché Secondaire Ouvert", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(tr("Liquidité Immédiate", "Instant Liquidity"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+                    Text(tr("Marché Secondaire Ouvert", "Secondary Market Open"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                 }
                 Button(
                     onClick = { onNavigate(AppTab.SECONDARY) },
                     colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Céder mes parts", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("Céder mes parts", "Sell shares"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -147,20 +148,20 @@ fun PortfolioScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Eco, contentDescription = null, tint = Emerald300)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Impact Rural & Écologique Calculé", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text(tr("Impact Rural & Écologique Calculé", "Measured Rural & Eco Impact"), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
                 Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ImpactBox("${impact.hectaresFinanced} Ha", "Terres Financées", Modifier.weight(1f).fillMaxHeight())
-                    ImpactBox("${impact.ruralJobsCreated}", "Emplois Ruraux", Modifier.weight(1f).fillMaxHeight())
+                    ImpactBox("${impact.hectaresFinanced} Ha", tr("Terres Financées", "Hectares Funded"), Modifier.weight(1f).fillMaxHeight())
+                    ImpactBox("${impact.ruralJobsCreated}", tr("Emplois Ruraux", "Rural Jobs"), Modifier.weight(1f).fillMaxHeight())
                 }
                 Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ImpactBox("${impact.metricTonsProduced} T", "Récolte Estimée", Modifier.weight(1f).fillMaxHeight())
-                    ImpactBox("-${impact.co2SavedKg} kg", "CO₂ Évité", Modifier.weight(1f).fillMaxHeight())
+                    ImpactBox("${impact.metricTonsProduced} T", tr("Récolte Estimée", "Est. Harvest"), Modifier.weight(1f).fillMaxHeight())
+                    ImpactBox("-${impact.co2SavedKg} kg", tr("CO₂ Évité", "CO₂ Offset"), Modifier.weight(1f).fillMaxHeight())
                 }
             }
         }
 
-        Text("Mes Participations Actives (${investments.size})", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        Text(tr("Mes Participations Actives", "Active Holdings") + " (${investments.size})", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
 
         if (investments.isEmpty()) {
             Surface(
@@ -292,11 +293,14 @@ fun DiasporaScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Public, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("ESPACE DIASPORA MALIENNE", color = Amber400, fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    Text(tr("ESPACE DIASPORA MALIENNE", "MALIAN DIASPORA HUB"), color = Amber400, fontWeight = FontWeight.Black, fontSize = 11.sp)
                 }
-                Text("Investissez au Pays avec 0% de Frais de Transfert", color = Color.White, fontWeight = FontWeight.Black, fontSize = 21.sp)
+                Text(tr("Investissez au Pays avec 0% de Frais de Transfert", "Invest Home with 0% Transfer Fees"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 21.sp)
                 Text(
-                    "Économisez jusqu'à ${savings.netSavedEur} € (${formatCurrency(savings.traditionalFeesXof)}) sur un ticket de 500 000 FCFA comparé aux agences de transfert classiques.",
+                    tr(
+                        "Économisez jusqu'à ${savings.netSavedEur} € (${formatCurrency(savings.traditionalFeesXof)}) sur un ticket de 500 000 FCFA comparé aux agences de transfert classiques.",
+                        "Save up to €${savings.netSavedEur} (${formatCurrency(savings.traditionalFeesXof)}) per 500,000 FCFA ticket compared with traditional money transfer wires."
+                    ),
                     color = Color(0xFFD1FAE5),
                     fontSize = 12.sp
                 )
@@ -426,9 +430,9 @@ fun ComplianceScreen() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Gavel, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Conformité OHADA, BCEAO & Charia", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
+                    Text(tr("Conformité OHADA, BCEAO & Charia", "OHADA, BCEAO & Sharia Compliance"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
                 }
-                Text("Gouvernance juridique et transparence de SenePrime ML au Mali et dans la zone UEMOA.", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                Text(tr("Gouvernance juridique et transparence de SenePrime ML au Mali et dans la zone UEMOA.", "Legal governance and escrow transparency of SenePrime ML in Mali and WAEMU."), color = Color(0xFFCBD5E1), fontSize = 12.sp)
             }
         }
 

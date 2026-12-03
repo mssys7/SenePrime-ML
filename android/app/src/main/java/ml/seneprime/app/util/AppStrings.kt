@@ -1,7 +1,18 @@
 package ml.seneprime.app.util
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import ml.seneprime.app.model.AppTab
 import ml.seneprime.app.model.LanguageCode
+
+val LocalLanguageCode = staticCompositionLocalOf { LanguageCode.FR }
+
+@Composable
+fun tr(fr: String, en: String): String =
+    if (LocalLanguageCode.current == LanguageCode.EN) en else fr
+
+fun trLang(lang: LanguageCode, fr: String, en: String): String =
+    if (lang == LanguageCode.EN) en else fr
 
 object AppStrings {
     data class Dict(

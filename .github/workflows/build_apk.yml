@@ -65,14 +65,14 @@ jobs:
           cp -f debug.keystore "${HOME}/.android/debug.keystore"
           cp -f debug.keystore android/app/debug.keystore
 
-      - name: Build Native Debug APK
+      - name: Run Unit Tests, Lint & Build Native Debug APK
         working-directory: android
         run: |
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug --no-daemon --stacktrace
+            ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon --stacktrace
           else
-            gradle assembleDebug --no-daemon --stacktrace
+            gradle testDebugUnitTest lintDebug assembleDebug --no-daemon --stacktrace
           fi
 
       - name: Prepare APK artifact path

@@ -1,0 +1,40 @@
+name: Web CI (Lint, Unit Tests & Vite Build)
+
+on:
+  push:
+    paths-ignore:
+      - 'android/**'
+  pull_request:
+    paths-ignore:
+      - 'android/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-ci:
+    name: Verify TypeScript, Unit Tests & Production Bundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npx tsx --test src/utils/*.test.ts
+
+      - name: Build production bundle
+        run: npm run build

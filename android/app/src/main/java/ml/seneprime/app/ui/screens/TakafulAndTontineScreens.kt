@@ -81,6 +81,7 @@ import ml.seneprime.app.ui.theme.Emerald950
 import ml.seneprime.app.ui.theme.Rose600
 import ml.seneprime.app.ui.theme.Slate900
 import ml.seneprime.app.ui.theme.Slate950
+import ml.seneprime.app.util.tr
 import kotlin.math.min
 import kotlin.math.roundToLong
 
@@ -113,7 +114,7 @@ fun TakafulScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Shield, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("FONDS DE RÉSERVE TAKAFUL (TABARRU')", color = Emerald300, fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    Text(tr("FONDS DE RÉSERVE TAKAFUL (TABARRU')", "TAKAFUL RESERVE FUND (TABARRU')"), color = Emerald300, fontWeight = FontWeight.Black, fontSize = 11.sp)
                 }
                 Text(
                     text = formatCurrency(takafulFundTotal),
@@ -123,7 +124,10 @@ fun TakafulScreen(
                     fontSize = 26.sp
                 )
                 Text(
-                    "Caisse mutuelle de solidarité agricole 100% conforme à la Charia (zéro Riba). Protège coopératives et investisseurs contre la sécheresse ou aléas climatiques majeurs.",
+                    tr(
+                        "Caisse mutuelle de solidarité agricole 100% conforme à la Charia (zéro Riba). Protège coopératives et investisseurs contre la sécheresse ou aléas climatiques majeurs.",
+                        "100% Sharia-compliant mutual agricultural solidarity fund (zero Riba). Protects farming cooperatives and investors against severe droughts and weather shocks."
+                    ),
                     color = Color(0xFFD1FAE5),
                     fontSize = 12.sp
                 )
@@ -341,10 +345,10 @@ fun TontineScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Handshake, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("TONTINE HALAL & ACHAT D'INTRANTS", color = Emerald300, fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    Text(tr("TONTINE HALAL & ACHAT D'INTRANTS", "HALAL TONTINE & GROUP INPUTS"), color = Emerald300, fontWeight = FontWeight.Black, fontSize = 11.sp)
                 }
-                Text("Cercles Solidaires à 0% d'Intérêt (Qard Hasan)", color = Color.White, fontWeight = FontWeight.Black, fontSize = 19.sp)
-                Text("Mutualisez les cotisations pour financer semences, engrais bio et pompes solaires avec garants familiaux vérifiés.", color = Color(0xFFD1FAE5), fontSize = 12.sp)
+                Text(tr("Cercles Solidaires à 0% d'Intérêt (Qard Hasan)", "0% Interest Solidarity Circles (Qard Hasan)"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 19.sp)
+                Text(tr("Mutualisez les cotisations pour financer semences, engrais bio et pompes solaires avec garants familiaux vérifiés.", "Pool contributions to finance certified seeds, organic inputs, and solar pumps with verified family guarantors."), color = Color(0xFFD1FAE5), fontSize = 12.sp)
             }
         }
 

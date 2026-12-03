@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,18 +18,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import ml.seneprime.app.model.AppTab
 import ml.seneprime.app.model.ThemePreference
+import ml.seneprime.app.util.LocalLanguageCode
 import ml.seneprime.app.ui.components.BambaraAudioGuideOverlay
 import ml.seneprime.app.ui.components.FooterSection
 import ml.seneprime.app.ui.components.InvestDialog
@@ -86,11 +89,9 @@ class MainActivity : ComponentActivity() {
             }
 
             SenePrimeTheme(themePreference = state.themePreference) {
-                val scrollState = rememberScrollState()
-
-                LaunchedEffect(state.activeTab) {
-                    scrollState.scrollTo(0)
-                }
+                CompositionLocalProvider(LocalLanguageCode provides state.language) {
+                val tabScrollStates = remember { AppTab.entries.associateWith { ScrollState(0) } }
+                val scrollState = tabScrollStates.getValue(state.activeTab)
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize().imePadding(),
@@ -245,7 +246,10 @@ class MainActivity : ComponentActivity() {
                             AppTab.COMPLIANCE -> ComplianceScreen()
                             AppTab.ADMIN -> AdminScreen(
                                 persisted = state.persisted,
+                                isAdminUnlocked = state.isAdminUnlocked,
                                 formatCurrency = viewModel::formatCurrency,
+                                onUnlockAdmin = viewModel::unlockAdmin,
+                                onLockAdmin = viewModel::lockAdmin,
                                 onApproveApp = viewModel::approveApplication,
                                 onVerifyUserPhone = viewModel::verifyUserPhoneFromAdmin,
                                 onApproveUser = viewModel::approveUserFromAdmin,
@@ -303,6 +307,7 @@ class MainActivity : ComponentActivity() {
                         onDismiss = viewModel::closePhoneOtpModal,
                         onVerified = viewModel::onPhoneOtpVerified
                     )
+                }
                 }
             }
         }

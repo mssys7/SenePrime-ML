@@ -11,10 +11,12 @@ import {
 } from 'lucide-react';
 import { ProfitabilitySimulator } from '../components/ProfitabilitySimulator';
 import { AppTab, CurrencyCode, Project } from '../data/types';
+import { WEB_DICT, WebLanguage } from '../utils/i18n';
 
 interface ConceptSectionProps {
   projects: Project[];
   currency: CurrencyCode;
+  lang: WebLanguage;
   setCurrency: (c: CurrencyCode) => void;
   setActiveTab: (tab: AppTab) => void;
   formatCurrency: (amount: number) => string;
@@ -24,11 +26,14 @@ interface ConceptSectionProps {
 export const ConceptSection: React.FC<ConceptSectionProps> = ({
   projects,
   currency,
+  lang,
   setCurrency,
   setActiveTab,
   formatCurrency,
   onSimulateInvest,
 }) => {
+  const dict = WEB_DICT[lang];
+  const isEn = lang === 'en';
   const simulatorProjects = projects.map((p) => ({
     id: p.id,
     name: p.name,
@@ -53,14 +58,14 @@ export const ConceptSection: React.FC<ConceptSectionProps> = ({
                 <img src="/logo.jfif" alt="SenePrime ML Logo" className="w-full h-full object-cover rounded-xl" />
               </div>
               <div className="inline-flex items-center gap-2 bg-emerald-800/80 border border-emerald-600/40 rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide text-emerald-200 shadow-inner">
-                <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" /> SenePrime ML · Écosystème d&apos;Agro-Investissement au Mali
+                <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" /> {dict.heroBadge}
               </div>
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
-              Investissez dans l&apos;Agriculture &amp; l&apos;Agro-Industrie Malienne
+              {dict.heroTitle}
             </h1>
             <p className="text-sm md:text-base text-emerald-100/90 font-normal leading-relaxed">
-              Financement participatif sécurisé sous séquestre notarié. Accédez aux campagnes agricoles à fort rendement (Sikasso, Office du Niger, Kati, Mopti) avec traçabilité par étapes et garanties réelles.
+              {dict.heroDesc}
             </p>
 
             {/* Tuiles d'Actions Principales */}
@@ -177,30 +182,30 @@ export const ConceptSection: React.FC<ConceptSectionProps> = ({
         </div>
 
         {/* Colonne Droite : Mode Diaspora */}
-        <div className="lg:col-span-4 bg-white rounded-3xl border border-emerald-200 p-6 shadow-md flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-emerald-200 dark:border-slate-800 p-6 shadow-md flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-3 py-1 text-xs font-bold">
-                <Globe className="w-3.5 h-3.5 text-emerald-600" /> Mode Diaspora
+              <span className="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-full px-3 py-1 text-xs font-bold">
+                <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> {isEn ? 'Diaspora Mode' : 'Mode Diaspora'}
               </span>
-              <span className="text-[11px] font-mono font-semibold text-slate-500">EUR / USD / XOF</span>
+              <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">EUR / USD / XOF</span>
             </div>
-            <h3 className="text-lg font-bold text-slate-900">Investissez depuis l&apos;Étranger</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Convertissez vos devises en temps réel, gérez vos parts à distance et suivez chaque jalon agricole au Mali via des alertes dédiées.
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{isEn ? 'Invest from Abroad' : "Investissez depuis l'Étranger"}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {isEn ? 'Convert currencies live, track shares remotely, and follow each farming milestone in Mali with dedicated alerts.' : 'Convertissez vos devises en temps réel, gérez vos parts à distance et suivez chaque jalon agricole au Mali via des alertes dédiées.'}
             </p>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-slate-100">
-            <div className="text-[11px] font-semibold text-slate-700">Sélectionnez votre devise :</div>
-            <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-mono font-semibold">
+          <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">{dict.selectCurrency}</div>
+            <div className="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-mono font-semibold">
               {(['XOF', 'EUR', 'USD'] as const).map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setCurrency(c)}
                   className={`py-1.5 rounded-lg transition-colors cursor-pointer ${
-                    currency === c ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    currency === c ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {c}
@@ -211,18 +216,18 @@ export const ConceptSection: React.FC<ConceptSectionProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('diaspora')}
-              className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+              className="w-full py-2.5 bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
             >
-              <span>Explorer l&apos;Espace Diaspora</span> <ChevronRight className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Explore Diaspora Hub' : "Explorer l'Espace Diaspora"}</span> <ChevronRight className="w-3.5 h-3.5" />
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('compliance')}
-              className="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold rounded-xl text-[11px] border border-emerald-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 bg-emerald-50 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-slate-700 text-emerald-900 dark:text-emerald-300 font-semibold rounded-xl text-[11px] border border-emerald-200 dark:border-slate-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Scale className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Gouvernance OHADA &amp; Séquestre</span>
+              <Scale className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+              <span>{isEn ? 'OHADA Governance & Escrow' : 'Gouvernance OHADA & Séquestre'}</span>
             </button>
           </div>
         </div>
@@ -230,21 +235,21 @@ export const ConceptSection: React.FC<ConceptSectionProps> = ({
 
       {/* Indicateurs Clés */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-1">
-          <span className="text-3xl font-extrabold font-mono text-emerald-700">{projects.length}</span>
-          <span className="block text-xs text-slate-500 font-medium">Projets Actifs</span>
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-1">
+          <span className="text-3xl font-extrabold font-mono text-emerald-700 dark:text-emerald-400">{projects.length}</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400 font-medium">{isEn ? 'Active Projects' : 'Projets Actifs'}</span>
         </div>
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-1">
-          <span className="text-3xl font-extrabold font-mono text-emerald-700">100%</span>
-          <span className="block text-xs text-slate-500 font-medium">Conforme Charia (Takaful)</span>
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-1">
+          <span className="text-3xl font-extrabold font-mono text-emerald-700 dark:text-emerald-400">100%</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400 font-medium">{isEn ? 'Sharia Compliant (Takaful)' : 'Conforme Charia (Takaful)'}</span>
         </div>
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-1">
-          <span className="text-3xl font-extrabold font-mono text-emerald-700">EUR/USD</span>
-          <span className="block text-xs text-slate-500 font-medium">Support Diaspora</span>
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-1">
+          <span className="text-3xl font-extrabold font-mono text-emerald-700 dark:text-emerald-400">EUR/USD</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400 font-medium">{isEn ? 'Diaspora Support' : 'Support Diaspora'}</span>
         </div>
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-1">
-          <span className="text-3xl font-extrabold font-mono text-emerald-700">0 Frais Cachés</span>
-          <span className="block text-xs text-slate-500 font-medium">Séquestre Notarié</span>
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-1">
+          <span className="text-3xl font-extrabold font-mono text-emerald-700 dark:text-emerald-400">{isEn ? '0 Hidden Fees' : '0 Frais Cachés'}</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400 font-medium">{isEn ? 'Notary Escrow' : 'Séquestre Notarié'}</span>
         </div>
       </div>
 

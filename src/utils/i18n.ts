@@ -1,0 +1,68 @@
+import { AppTab } from '../data/types';
+
+export type WebLanguage = 'fr' | 'en';
+
+export const WEB_DICT = {
+  fr: {
+    escrowBanner: 'Fonds sécurisés sous séquestre notarié (UEMOA) · Takaful & Tontine Halal',
+    tagline: 'Agro-Investissement',
+    back: 'Retour',
+    profile: 'Mon Profil',
+    admin: 'Admin',
+    lightMode: 'Clair',
+    darkMode: 'Sombre',
+    heroBadge: 'SenePrime ML · Écosystème d’Agro-Investissement au Mali',
+    heroTitle: "Investissez dans l'Agriculture & l'Agro-Industrie Malienne",
+    heroDesc:
+      'Financement participatif sécurisé sous séquestre notarié. Accédez aux campagnes agricoles à fort rendement avec traçabilité par étapes et garanties réelles.',
+    exploreProjects: 'Accéder aux Projets',
+    exploreMap: 'Carte GPS Esri',
+    selectCurrency: 'Devise :',
+    tabs: {
+      concept: 'Concept & Simu',
+      discover: 'Projets',
+      diaspora: 'Diaspora',
+      secondary: 'Marché 2nd',
+      takaful: 'Takaful',
+      tontine: 'Tontine',
+      shop: 'Boutique',
+      portfolio: 'Portefeuille',
+      map: 'Carte GPS',
+      chat: 'Chat Gérant',
+      profile: 'Mon Profil',
+      compliance: 'OHADA / Charia',
+      admin: 'Super Admin',
+    } as Record<AppTab, string>,
+  },
+  en: {
+    escrowBanner: 'Funds secured under notary escrow (WAEMU) · 100% Halal Takaful & Tontine',
+    tagline: 'Agri-Investment',
+    back: 'Back',
+    profile: 'My Profile',
+    admin: 'Admin',
+    lightMode: 'Light',
+    darkMode: 'Dark',
+    heroBadge: 'SenePrime ML · Mali Agri-Investment Ecosystem',
+    heroTitle: 'Invest in Malian Agriculture & Agro-Industry',
+    heroDesc:
+      'Crowdfunding secured under OHADA notary escrow. Access high-yield farming campaigns with satellite GPS tracking and verified collateral guarantees.',
+    exploreProjects: 'Browse Projects',
+    exploreMap: 'Esri GPS Map',
+    selectCurrency: 'Currency:',
+    tabs: {
+      concept: 'Concept & Sim',
+      discover: 'Projects',
+      diaspora: 'Diaspora',
+      secondary: '2nd Market',
+      takaful: 'Takaful',
+      tontine: 'Tontine',
+      shop: 'Farm Shop',
+      portfolio: 'Portfolio',
+      map: 'GPS Map',
+      chat: 'Manager Chat',
+      profile: 'My Profile',
+      compliance: 'OHADA / Sharia',
+      admin: 'Super Admin',
+    } as Record<AppTab, string>,
+  },
+};

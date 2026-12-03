@@ -26,6 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Refresh
@@ -56,6 +58,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,6 +78,7 @@ import ml.seneprime.app.ui.theme.Rose600
 import ml.seneprime.app.ui.theme.Slate900
 import ml.seneprime.app.ui.theme.Slate950
 import ml.seneprime.app.util.Formatters
+import ml.seneprime.app.util.tr
 
 @Composable
 fun ChatScreen(
@@ -94,7 +98,7 @@ fun ChatScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Chat, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Messagerie Directe Gérant Terrain", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    Text(tr("Messagerie Directe Gérant Terrain", "Direct Field Manager Chat"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
                 }
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -118,7 +122,7 @@ fun ChatScreen(
                     }
                 }
                 Text(
-                    "Interlocuteur : ${activeProject.manager.name} · ${activeProject.manager.role} · ${activeProject.manager.phone}",
+                    tr("Interlocuteur", "Manager") + " : ${activeProject.manager.name} · ${activeProject.manager.role} · ${activeProject.manager.phone}",
                     color = Color(0xFFA7F3D0),
                     fontSize = 11.sp
                 )
@@ -157,7 +161,7 @@ fun ChatScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Emerald600)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("${activeProject.manager.name} rédige...", fontSize = 11.sp, color = Emerald600)
+                        Text("${activeProject.manager.name} " + tr("rédige...", "is typing..."), fontSize = 11.sp, color = Emerald600)
                     }
                 }
 
@@ -167,9 +171,9 @@ fun ChatScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf(
-                        "Quelles garanties OHADA ?",
-                        "Prochain jalon & récolte ?",
-                        "Protection Takaful Halal ?"
+                        tr("Quelles garanties OHADA ?", "Which OHADA guarantees?"),
+                        tr("Prochain jalon & récolte ?", "Next milestone & harvest?"),
+                        tr("Protection Takaful Halal ?", "Halal Takaful coverage?")
                     ).forEach { prompt ->
                         Surface(
                             shape = CircleShape,
@@ -185,7 +189,7 @@ fun ChatScreen(
                     OutlinedTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
-                        placeholder = { Text("Posez votre question...", fontSize = 12.sp) },
+                        placeholder = { Text(tr("Posez votre question...", "Ask a question..."), fontSize = 12.sp) },
                         singleLine = true,
                         shape = RoundedCornerShape(22.dp),
                         modifier = Modifier.weight(1f)
@@ -201,7 +205,7 @@ fun ChatScreen(
                         }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Envoyer", tint = Color.White, modifier = Modifier.size(19.dp))
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = tr("Envoyer", "Send"), tint = Color.White, modifier = Modifier.size(19.dp))
                         }
                     }
                 }
@@ -228,11 +232,12 @@ fun ProfileScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Person, contentDescription = null, tint = Amber400)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Mon Profil KYC & Garant Familial", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
+                    Text(tr("Mon Profil KYC & Garant Familial", "My KYC Profile & Family Guarantor"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
                 }
-                Text("Statut du dossier : ${persisted.userApprovalStatus}", color = Amber400, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(tr("Statut du dossier : ", "File status: ") + persisted.userApprovalStatus, color = Amber400, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Text(
-                    if (isUserEligible) "✓ Éligible Investissements, Marché Secondaire & Tontine Halal" else "⚠️ Complétez les champs requis pour débloquer la Tontine.",
+                    if (isUserEligible) tr("✓ Éligible Investissements, Marché Secondaire & Tontine Halal", "✓ Eligible for Investments, Secondary Market & Halal Tontine")
+                    else tr("⚠️ Complétez les champs requis pour débloquer la Tontine.", "⚠️ Complete required fields to unlock Tontine access."),
                     color = Color(0xFFD1FAE5),
                     fontSize = 11.sp
                 )
@@ -382,7 +387,10 @@ fun ProfileScreen(
 @Composable
 fun AdminScreen(
     persisted: PersistedAppState,
+    isAdminUnlocked: Boolean,
     formatCurrency: (Long) -> String,
+    onUnlockAdmin: (String) -> Boolean,
+    onLockAdmin: () -> Unit,
     onApproveApp: (String) -> Unit,
     onVerifyUserPhone: (String) -> Unit,
     onApproveUser: (String) -> Unit,
@@ -390,6 +398,86 @@ fun AdminScreen(
     onResetDemo: () -> Unit,
     onShowToast: (String) -> Unit
 ) {
+    var pinInput by remember { mutableStateOf("") }
+    var pinError by remember { mutableStateOf(false) }
+
+    if (!isAdminUnlocked) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Surface(shape = CircleShape, color = Slate900, modifier = Modifier.size(56.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Lock, contentDescription = null, tint = Amber400, modifier = Modifier.size(26.dp))
+                    }
+                }
+                Text(
+                    tr("Accès Restreint · Super Admin OHADA", "Restricted Access · OHADA Super Admin"),
+                    fontWeight = FontWeight.Black,
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    tr(
+                        "Saisissez le code PIN de conformité pour gérer les validations KYC, publier de nouveaux projets et auditer le fonds.",
+                        "Enter the compliance PIN to manage KYC approvals, publish new farming projects, and audit escrow balances."
+                    ),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                OutlinedTextField(
+                    value = pinInput,
+                    onValueChange = { v ->
+                        pinInput = v.filter { it.isDigit() }.take(6)
+                        pinError = false
+                    },
+                    label = { Text(tr("Code PIN (Démo : 2026)", "PIN Code (Demo: 2026)")) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    singleLine = true,
+                    isError = pinError,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            if (onUnlockAdmin(pinInput)) {
+                                pinInput = ""
+                                pinError = false
+                            } else {
+                                pinError = true
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.Filled.LockOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(tr("Déverrouiller", "Unlock"), fontWeight = FontWeight.Black, fontSize = 12.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { onUnlockAdmin("2026") },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(tr("PIN Démo (2026)", "Demo PIN (2026)"), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+        return
+    }
+
     var subTab by remember { mutableStateOf(AdminSubTab.OVERVIEW) }
 
     // New Project Form
@@ -406,18 +494,35 @@ fun AdminScreen(
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Surface(shape = RoundedCornerShape(22.dp), color = Slate900) {
             Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Settings, contentDescription = null, tint = Amber400)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Supervision Super Admin OHADA", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Filled.Settings, contentDescription = null, tint = Amber400)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(tr("Supervision Super Admin OHADA", "OHADA Super Admin Supervision"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color.White.copy(alpha = 0.14f),
+                        modifier = Modifier.clickable { onLockAdmin() }
+                    ) {
+                        Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Lock, contentDescription = null, tint = Amber400, modifier = Modifier.size(12.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(tr("Verrouiller", "Lock"), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(
-                        AdminSubTab.OVERVIEW to "Vue d'ensemble",
-                        AdminSubTab.PROJECTS to "Projets (${persisted.projects.size})",
-                        AdminSubTab.COMPLIANCE to "Soumissions (${persisted.submittedApplications.size})",
-                        AdminSubTab.NEW to "+ Nouveau Projet",
-                        AdminSubTab.USERS to "Utilisateurs & KYC (${persisted.platformUsers.size})"
+                        AdminSubTab.OVERVIEW to tr("Vue d'ensemble", "Overview"),
+                        AdminSubTab.PROJECTS to tr("Projets", "Projects") + " (${persisted.projects.size})",
+                        AdminSubTab.COMPLIANCE to tr("Soumissions", "Submissions") + " (${persisted.submittedApplications.size})",
+                        AdminSubTab.NEW to tr("+ Nouveau Projet", "+ New Project"),
+                        AdminSubTab.USERS to tr("Utilisateurs & KYC", "Users & KYC") + " (${persisted.platformUsers.size})"
                     ).forEach { (tab, lbl) ->
                         val act = subTab == tab
                         Surface(
@@ -435,12 +540,12 @@ fun AdminScreen(
         when (subTab) {
             AdminSubTab.OVERVIEW -> {
                 Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AdminStat("${persisted.projects.size}", "Projets Actifs", Modifier.weight(1f).fillMaxHeight())
-                    AdminStat(formatCurrency(totalCapitalEngaged), "Capital Suivi", Modifier.weight(1f).fillMaxHeight())
+                    AdminStat("${persisted.projects.size}", tr("Projets Actifs", "Active Projects"), Modifier.weight(1f).fillMaxHeight())
+                    AdminStat(formatCurrency(totalCapitalEngaged), tr("Capital Suivi", "Tracked Capital"), Modifier.weight(1f).fillMaxHeight())
                 }
                 Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AdminStat("${persisted.platformUsers.size}", "Comptes KYC", Modifier.weight(1f).fillMaxHeight())
-                    AdminStat("${persisted.tontineCircles.size}", "Cercles Tontine", Modifier.weight(1f).fillMaxHeight())
+                    AdminStat("${persisted.platformUsers.size}", tr("Comptes KYC", "KYC Accounts"), Modifier.weight(1f).fillMaxHeight())
+                    AdminStat("${persisted.tontineCircles.size}", tr("Cercles Tontine", "Tontine Circles"), Modifier.weight(1f).fillMaxHeight())
                 }
                 OutlinedButton(
                     onClick = onResetDemo,
@@ -449,7 +554,7 @@ fun AdminScreen(
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Réinitialiser Toutes les Données Démo", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(tr("Réinitialiser Toutes les Données Démo", "Reset All Demo Data"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
 

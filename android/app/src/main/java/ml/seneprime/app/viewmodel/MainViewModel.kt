@@ -10,12 +10,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import ml.seneprime.app.data.AppDatabase
-import ml.seneprime.app.data.AppStateEntity
 import ml.seneprime.app.data.PreferencesManager
 import ml.seneprime.app.data.SeedData
+import ml.seneprime.app.data.SenePrimeRepository
 import ml.seneprime.app.model.AppTab
 import ml.seneprime.app.model.ChatMessage
 import ml.seneprime.app.model.CurrencyCode
@@ -31,6 +29,7 @@ import ml.seneprime.app.model.TontineCircle
 import ml.seneprime.app.model.UserInvestment
 import ml.seneprime.app.util.Calculators
 import ml.seneprime.app.util.Formatters
+import ml.seneprime.app.util.GeminiApiClient
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -41,6 +40,7 @@ data class MainUiState(
     val language: LanguageCode = LanguageCode.FR,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val persisted: PersistedAppState = SeedData.defaultPersistedState(),
+    val isAdminUnlocked: Boolean = false,
     val selectedCategory: String = "Tous",
     val searchQuery: String = "",
     val focusedMapProjectId: String? = null,
@@ -82,11 +82,7 @@ data class MainUiState(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = PreferencesManager(application)
-    private val dao = AppDatabase.getInstance(application).appStateDao()
-    private val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
+    private val repository = SenePrimeRepository(AppDatabase.getInstance(application))
 
     private val _uiState = MutableStateFlow(
         MainUiState(
@@ -99,23 +95,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            val saved = dao.getStateOnce()
-            if (saved != null) {
-                runCatching {
-                    json.decodeFromString<PersistedAppState>(saved.payloadJson)
-                }.onSuccess { restored ->
-                    _uiState.update { it.copy(persisted = restored) }
-                }
+            val restored = repository.loadState()
+            if (restored != null) {
+                _uiState.update { it.copy(persisted = restored) }
             } else {
-                persistState(_uiState.value.persisted)
+                repository.saveState(_uiState.value.persisted)
             }
         }
     }
 
     private fun persistState(state: PersistedAppState) {
         viewModelScope.launch(Dispatchers.IO) {
-            val encoded = json.encodeToString(state)
-            dao.upsertState(AppStateEntity(id = 1, payloadJson = encoded))
+            repository.saveState(state)
         }
     }
 
@@ -134,6 +125,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setTab(tab: AppTab) {
         _uiState.update { it.copy(activeTab = tab) }
+    }
+
+    fun unlockAdmin(pin: String): Boolean {
+        val ok = pin.trim() == "2026"
+        if (ok) {
+            _uiState.update { it.copy(isAdminUnlocked = true) }
+            val msg = if (_uiState.value.language == LanguageCode.EN) {
+                "OHADA Super Admin access unlocked."
+            } else {
+                "Accès Super Admin OHADA déverrouillé."
+            }
+            showToast(msg)
+        } else {
+            val msg = if (_uiState.value.language == LanguageCode.EN) {
+                "Invalid PIN code (demo PIN: 2026)."
+            } else {
+                "Code PIN invalide (PIN démo : 2026)."
+            }
+            showToast(msg)
+        }
+        return ok
+    }
+
+    fun lockAdmin() {
+        _uiState.update { it.copy(isAdminUnlocked = false) }
     }
 
     fun setCurrency(c: CurrencyCode) {
@@ -181,15 +197,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 feasibilityData = null
             )
         }
+        val isEn = _uiState.value.language == LanguageCode.EN
         viewModelScope.launch {
-            delay(350)
-            val analysis = FeasibilityAnalysis(
-                marketDemand = "Forte demande sous-régionale (UEMOA) portée par les grossistes de Bamako et l'agro-transformation en ${project.region}. Contrats d'enlèvement pré-négociés.",
-                climaticRisk = "Parcelle monitorée par imagerie NDVI et encadrée sous garantie (${project.guaranteeType}) avec couverture Takaful incluse contre les aléas climatiques.",
-                operationalTimeline = project.milestones.take(3).map { TimelineStep(it.title, it.month) },
-                financialViabilityScore = min(96, (78 + project.expectedRoi * 0.6).roundToInt()),
-                expertRecommendation = "Campagne structurée sur ${project.durationMonths} mois offrant un rendement cible de +${project.expectedRoi}% sous séquestre notarié OHADA."
-            )
+            val remote = GeminiApiClient.fetchFeasibility(project)
+            val analysis = remote ?: if (isEn) {
+                FeasibilityAnalysis(
+                    marketDemand = "Strong WAEMU regional demand driven by Bamako wholesalers and agro-processing in ${project.region}. Pre-negotiated offtake agreements.",
+                    climaticRisk = "Parcel monitored via satellite NDVI imagery and backed by collateral (${project.guaranteeType}) with inclusive Takaful weather coverage.",
+                    operationalTimeline = project.milestones.take(3).map { TimelineStep(it.title, it.month) },
+                    financialViabilityScore = min(96, (78 + project.expectedRoi * 0.6).roundToInt()),
+                    expertRecommendation = "Structured ${project.durationMonths}-month campaign targeting +${project.expectedRoi}% yield under OHADA notary escrow."
+                )
+            } else {
+                FeasibilityAnalysis(
+                    marketDemand = "Forte demande sous-régionale (UEMOA) portée par les grossistes de Bamako et l'agro-transformation en ${project.region}. Contrats d'enlèvement pré-négociés.",
+                    climaticRisk = "Parcelle monitorée par imagerie NDVI et encadrée sous garantie (${project.guaranteeType}) avec couverture Takaful incluse contre les aléas climatiques.",
+                    operationalTimeline = project.milestones.take(3).map { TimelineStep(it.title, it.month) },
+                    financialViabilityScore = min(96, (78 + project.expectedRoi * 0.6).roundToInt()),
+                    expertRecommendation = "Campagne structurée sur ${project.durationMonths} mois offrant un rendement cible de +${project.expectedRoi}% sous séquestre notarié OHADA."
+                )
+            }
             _uiState.update { it.copy(feasibilityData = analysis, loadingFeasibility = false) }
         }
     }
@@ -372,20 +399,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val clean = text.trim()
         if (clean.isEmpty() || _uiState.value.chatLoading) return
         val proj = _uiState.value.chatProject
-        val withUser = _uiState.value.chatMessages + ChatMessage("user", clean)
+        val priorHistory = _uiState.value.chatMessages
+        val withUser = priorHistory + ChatMessage("user", clean)
+        val isEn = _uiState.value.language == LanguageCode.EN
         _uiState.update { it.copy(chatMessages = withUser, chatLoading = true) }
 
         viewModelScope.launch {
-            delay(450)
-            val reply = when {
-                "garantie" in clean.lowercase() || "ohada" in clean.lowercase() ->
-                    "Ce projet dispose d'une protection forte : ${proj.guaranteeType}. Les apports restent cantonnés sur le compte séquestre notarié à Bamako jusqu'à validation de chaque jalon."
-                "jalon" in clean.lowercase() || "versement" in clean.lowercase() || "quand" in clean.lowercase() ->
-                    "La campagne s'étend sur ${proj.durationMonths} mois avec un rendement visé de +${proj.expectedRoi}%. Le prochain jalon agronomique est suivi sur site et visible en photos."
-                "takaful" in clean.lowercase() || "halal" in clean.lowercase() || "charia" in clean.lowercase() ->
-                    "100% conforme à la finance islamique (sans Riba). Une réserve mutualiste Takaful (Tabarru') protège exploitants et investisseurs contre les aléas climatiques majeurs."
-                else ->
-                    "Merci pour votre message concernant \"${proj.name}\". Je supervise actuellement les opérations sur place en ${proj.region} (${proj.location}) sous garantie (${proj.guaranteeType}). Les jalons progressent conformément au calendrier."
+            val remoteReply = GeminiApiClient.sendChat(proj, clean, priorHistory)
+            val reply = remoteReply ?: if (isEn) {
+                when {
+                    "guarantee" in clean.lowercase() || "ohada" in clean.lowercase() ->
+                        "This campaign carries strong OHADA protection: ${proj.guaranteeType}. Contributions remain held in notary escrow in Bamako until each milestone is verified."
+                    "milestone" in clean.lowercase() || "harvest" in clean.lowercase() || "payout" in clean.lowercase() ->
+                        "The campaign spans ${proj.durationMonths} months with a +${proj.expectedRoi}% target ROI. Every field milestone is verified on-site with GPS-stamped photos."
+                    "takaful" in clean.lowercase() || "halal" in clean.lowercase() || "sharia" in clean.lowercase() ->
+                        "100% Sharia-compliant (zero Riba). The mutual Takaful (Tabarru') reserve protects both farmers and investors against major climate shocks."
+                    else ->
+                        "Thank you for reaching out regarding \"${proj.name}\". I am actively supervising field operations in ${proj.region} (${proj.location}) under ${proj.guaranteeType}. Milestones are on schedule."
+                }
+            } else {
+                when {
+                    "garantie" in clean.lowercase() || "ohada" in clean.lowercase() ->
+                        "Ce projet dispose d'une protection forte : ${proj.guaranteeType}. Les apports restent cantonnés sur le compte séquestre notarié à Bamako jusqu'à validation de chaque jalon."
+                    "jalon" in clean.lowercase() || "versement" in clean.lowercase() || "quand" in clean.lowercase() ->
+                        "La campagne s'étend sur ${proj.durationMonths} mois avec un rendement visé de +${proj.expectedRoi}%. Le prochain jalon agronomique est suivi sur site et visible en photos."
+                    "takaful" in clean.lowercase() || "halal" in clean.lowercase() || "charia" in clean.lowercase() ->
+                        "100% conforme à la finance islamique (sans Riba). Une réserve mutualiste Takaful (Tabarru') protège exploitants et investisseurs contre les aléas climatiques majeurs."
+                    else ->
+                        "Merci pour votre message concernant \"${proj.name}\". Je supervise actuellement les opérations sur place en ${proj.region} (${proj.location}) sous garantie (${proj.guaranteeType}). Les jalons progressent conformément au calendrier."
+                }
             }
             _uiState.update { curr ->
                 curr.copy(
@@ -556,9 +598,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         prefs.setCurrency(CurrencyCode.XOF)
         viewModelScope.launch(Dispatchers.IO) {
-            dao.clearAll()
-            persistState(fresh)
+            repository.resetAndSave(fresh)
         }
-        showToast("Données de démonstration réinitialisées avec succès.")
+        val msg = if (_uiState.value.language == LanguageCode.EN) {
+            "Demo data reset successfully."
+        } else {
+            "Données de démonstration réinitialisées avec succès."
+        }
+        showToast(msg)
     }
 }

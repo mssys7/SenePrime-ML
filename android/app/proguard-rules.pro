@@ -1,3 +1,7 @@
--keepattributes *Annotation*
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -keep class kotlinx.serialization.** { *; }
+-keepclassmembers class kotlinx.serialization.json.** { *; }
 -keepclassmembers class ml.seneprime.app.model.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class ml.seneprime.app.data.** { *; }
+-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
