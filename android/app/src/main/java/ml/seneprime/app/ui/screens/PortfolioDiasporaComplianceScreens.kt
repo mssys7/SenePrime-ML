@@ -6,9 +6,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,6 +50,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ml.seneprime.app.data.SeedData
@@ -81,27 +86,30 @@ fun PortfolioScreen(
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // KPI Summary Cards
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("Capital Engagé", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
-                    Text(formatCurrency(totalInvested), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Text(formatCurrency(totalInvested), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("Revenu Attendu", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
-                    Text(formatCurrency(totalExpected), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 15.sp, color = Emerald600)
+                    Text(formatCurrency(totalExpected), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Emerald600)
                 }
             }
         }
@@ -141,13 +149,13 @@ fun PortfolioScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Impact Rural & Écologique Calculé", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ImpactBox("${impact.hectaresFinanced} Ha", "Terres Financées", Modifier.weight(1f))
-                    ImpactBox("${impact.ruralJobsCreated}", "Emplois Ruraux", Modifier.weight(1f))
+                Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ImpactBox("${impact.hectaresFinanced} Ha", "Terres Financées", Modifier.weight(1f).fillMaxHeight())
+                    ImpactBox("${impact.ruralJobsCreated}", "Emplois Ruraux", Modifier.weight(1f).fillMaxHeight())
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ImpactBox("${impact.metricTonsProduced} T", "Récolte Estimée", Modifier.weight(1f))
-                    ImpactBox("-${impact.co2SavedKg} kg", "CO₂ Évité", Modifier.weight(1f))
+                Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ImpactBox("${impact.metricTonsProduced} T", "Récolte Estimée", Modifier.weight(1f).fillMaxHeight())
+                    ImpactBox("-${impact.co2SavedKg} kg", "CO₂ Évité", Modifier.weight(1f).fillMaxHeight())
                 }
             }
         }
@@ -186,13 +194,13 @@ fun PortfolioScreen(
                                 Text("Souscrit le ${inv.date} · ${inv.shares} part(s)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                                Text(inv.status, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Emerald600, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                                Text(inv.status, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                             }
                         }
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Engagé : ${formatCurrency(inv.investedAmount)}", fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("Retour : ${formatCurrency(inv.expectedReturn)}", fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Black, color = Emerald600)
+                            Text("Retour : ${formatCurrency(inv.expectedReturn)}", fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -217,7 +225,7 @@ fun PortfolioScreen(
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = Slate900),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                             ) {
                                 Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = Amber400, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -225,7 +233,8 @@ fun PortfolioScreen(
                             }
                             OutlinedButton(
                                 onClick = { onLocateOnMap(inv.projectId) },
-                                shape = RoundedCornerShape(10.dp)
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.heightIn(min = 44.dp)
                             ) {
                                 Icon(Icons.Filled.Navigation, contentDescription = "GPS", modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -342,7 +351,7 @@ fun DiasporaScreen(
                     onClick = onOpenOtpModal,
                     colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                 ) {
                     Text("Tester la Vérification OTP", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
@@ -350,21 +359,27 @@ fun DiasporaScreen(
         }
 
         // Two flagship Syndicates
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Syndicat Sikasso", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                    Text("+22.5% · Mangues Export", fontSize = 11.sp, color = Emerald600, fontWeight = FontWeight.Bold)
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Syndicat Sikasso", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        Text("+22.5% · Mangues Export", fontSize = 11.sp, color = Emerald600, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
                     Button(
                         onClick = { onSimulateInvest("proj-1", 4) },
                         colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp)
                     ) {
                         Text("Rejoindre", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
@@ -374,15 +389,18 @@ fun DiasporaScreen(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Office du Niger", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                    Text("+18.0% · Riz Niono", fontSize = 11.sp, color = Emerald600, fontWeight = FontWeight.Bold)
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Office du Niger", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        Text("+18.0% · Riz Niono", fontSize = 11.sp, color = Emerald600, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { onLocateOnMap("proj-2") },
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp)
                     ) {
                         Text("Parcelle GPS", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }

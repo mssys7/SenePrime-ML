@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -85,8 +86,8 @@ private val DarkColorScheme = darkColorScheme(
     surface = Slate900,
     onSurface = Slate50,
     surfaceVariant = Slate800,
-    onSurfaceVariant = Slate400,
-    outline = Slate800,
+    onSurfaceVariant = Slate300,
+    outline = Color(0xFF283548),
     error = Color(0xFFFB7185),
     onError = Slate950,
     errorContainer = Color(0xFF4C0519),
@@ -94,37 +95,40 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val AppTypography = Typography(
-    headlineLarge = androidx.compose.ui.text.TextStyle(
+    headlineLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.4).sp
     ),
-    headlineMedium = androidx.compose.ui.text.TextStyle(
+    headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 21.sp,
-        lineHeight = 27.sp
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.3).sp
     ),
-    titleLarge = androidx.compose.ui.text.TextStyle(
+    titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 18.sp,
-        lineHeight = 24.sp
+        fontSize = 17.sp,
+        lineHeight = 23.sp,
+        letterSpacing = (-0.2).sp
     ),
-    titleMedium = androidx.compose.ui.text.TextStyle(
+    titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
         fontSize = 15.sp,
         lineHeight = 20.sp
     ),
-    bodyMedium = androidx.compose.ui.text.TextStyle(
+    bodyMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 19.sp
     ),
-    labelMedium = androidx.compose.ui.text.TextStyle(
+    labelMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
         fontSize = 11.sp,

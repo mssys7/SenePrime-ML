@@ -21,15 +21,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Fullscreen
@@ -94,7 +96,6 @@ import ml.seneprime.app.ui.theme.Emerald950
 import ml.seneprime.app.ui.theme.Slate900
 import ml.seneprime.app.ui.theme.Slate950
 import ml.seneprime.app.util.Calculators
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -221,9 +222,9 @@ fun GpsMapScreen(
                         modifier = Modifier.clickable { showOverlayPanel = !showOverlayPanel }
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(if (showOverlayPanel) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null, tint = Emerald700, modifier = Modifier.size(13.dp))
+                            Icon(if (showOverlayPanel) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(if (showOverlayPanel) "Masquer fiche" else "Afficher fiche", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Emerald700)
+                            Text(if (showOverlayPanel) "Masquer fiche" else "Afficher fiche", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
                 }
@@ -234,6 +235,7 @@ fun GpsMapScreen(
                     placeholder = { Text("Filtrer parcelle ou région (Sikasso, Niono, Mopti...)", fontSize = 12.sp) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -367,8 +369,8 @@ fun GpsMapScreen(
                                 val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${selectedProject.gpsCoords.lat},${selectedProject.gpsCoords.lng}")
                                 context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                             },
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         ) {
                             Icon(Icons.Filled.Navigation, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
@@ -379,7 +381,8 @@ fun GpsMapScreen(
                                 val dial = Uri.parse("tel:${selectedProject.manager.phone.replace(" ", "")}")
                                 context.startActivity(Intent(Intent.ACTION_DIAL, dial))
                             },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
                             Icon(Icons.Filled.Call, contentDescription = "Appeler", modifier = Modifier.size(14.dp))
                         }
@@ -391,7 +394,8 @@ fun GpsMapScreen(
                                 }
                                 context.startActivity(Intent.createChooser(share, "Partager la parcelle"))
                             },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
                             Icon(Icons.Filled.Share, contentDescription = "Partager", modifier = Modifier.size(14.dp))
                         }
@@ -401,7 +405,7 @@ fun GpsMapScreen(
                         OutlinedButton(
                             onClick = { onOpenDetail(selectedProject) },
                             shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         ) {
                             Text("Photos & Drones", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -410,7 +414,7 @@ fun GpsMapScreen(
                             enabled = remaining > 0,
                             colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
                             shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         ) {
                             Text(if (remaining > 0) "Investir" else "100% Financé", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -423,7 +427,14 @@ fun GpsMapScreen(
     if (isFullscreen) {
         Dialog(onDismissRequest = { isFullscreen = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(color = Slate950, modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .navigationBarsPadding()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("Carte Satellite Plein Écran — Mali", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         IconButton(onClick = { isFullscreen = false }) {
@@ -542,7 +553,8 @@ private fun MaliCadastreMapCanvas(
                     if (idx == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y)
                 }
             }
-            drawPath(riverPath, color = riverColor, style = Stroke(width = 7f * zoomFactor))
+            drawPath(riverPath, color = riverColor.copy(alpha = 0.28f), style = Stroke(width = 14f * zoomFactor))
+            drawPath(riverPath, color = riverColor, style = Stroke(width = 6.5f * zoomFactor))
 
             // Draw cadastral parcel polygons & farm markers
             projects.forEach { proj ->
@@ -592,7 +604,7 @@ private fun MaliCadastreMapCanvas(
             }
         }
 
-        // Top Overlay Title + Zoom Controls
+        // Top Overlay Title + Legend + Zoom Controls
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -600,11 +612,16 @@ private fun MaliCadastreMapCanvas(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
-            Surface(shape = RoundedCornerShape(10.dp), color = Slate900.copy(alpha = 0.88f)) {
-                Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Layers, contentDescription = null, tint = Emerald300, modifier = Modifier.size(14.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("${projects.size} parcelles actives", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Surface(shape = RoundedCornerShape(10.dp), color = Slate900.copy(alpha = 0.88f)) {
+                    Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Layers, contentDescription = null, tint = Emerald300, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("${projects.size} parcelles actives", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Surface(shape = RoundedCornerShape(8.dp), color = Slate900.copy(alpha = 0.8f)) {
+                    Text("⭐ Mes parts · 📍 Dispo", color = Color(0xFFE2E8F0), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                 }
             }
 

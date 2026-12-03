@@ -8,10 +8,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Public
@@ -40,11 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ml.seneprime.app.R
@@ -52,7 +56,6 @@ import ml.seneprime.app.model.AppTab
 import ml.seneprime.app.model.CurrencyCode
 import ml.seneprime.app.model.Project
 import ml.seneprime.app.ui.components.ProfitabilitySimulatorCard
-import ml.seneprime.app.ui.theme.Amber300
 import ml.seneprime.app.ui.theme.Amber400
 import ml.seneprime.app.ui.theme.Emerald300
 import ml.seneprime.app.ui.theme.Emerald500
@@ -74,28 +77,28 @@ fun ConceptScreen(
     onNavigate: (AppTab) -> Unit,
     onSimulateInvest: (String, Int) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // Hero Card (100% matching web emerald-950 -> emerald-900 gradient)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // Hero Card
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(26.dp))
+                .clip(RoundedCornerShape(24.dp))
                 .background(Brush.linearGradient(listOf(Emerald950, Emerald900, Slate900)))
-                .border(1.dp, Emerald500.copy(alpha = 0.25f), RoundedCornerShape(26.dp))
-                .padding(20.dp)
+                .border(1.dp, Emerald500.copy(alpha = 0.28f), RoundedCornerShape(24.dp))
+                .padding(18.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .size(50.dp)
+                            .clip(RoundedCornerShape(14.dp))
                             .background(Color.White)
-                            .border(2.dp, Emerald500.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
-                            .padding(3.dp)
+                            .border(2.dp, Emerald500.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                            .padding(2.dp)
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.logo_seneprime),
@@ -103,25 +106,28 @@ fun ConceptScreen(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(11.dp))
                         )
                     }
                     Surface(
                         shape = CircleShape,
                         color = Emerald500.copy(alpha = 0.16f),
-                        border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.4f))
+                        border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.4f)),
+                        modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.Star, contentDescription = null, tint = Amber400, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Filled.Star, contentDescription = null, tint = Amber400, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = dict.heroBadge,
                                 color = Emerald300,
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -130,8 +136,8 @@ fun ConceptScreen(
                 Text(
                     text = dict.heroTitle,
                     color = Color.White,
-                    fontSize = 24.sp,
-                    lineHeight = 30.sp,
+                    fontSize = 22.sp,
+                    lineHeight = 28.sp,
                     fontWeight = FontWeight.Black
                 )
 
@@ -142,9 +148,12 @@ fun ConceptScreen(
                     lineHeight = 19.sp
                 )
 
-                // 4 Quick Action Tiles (2x2 Grid)
+                // Uniform Equal-Height 2x2 Quick Action Tiles
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         HeroTileButton(
                             title = dict.tileProjects,
                             subtitle = dict.tileProjectsSub,
@@ -152,7 +161,7 @@ fun ConceptScreen(
                             contentColor = Color.White,
                             subColor = Color(0xFFD1FAE5),
                             icon = Icons.Filled.TrendingUp,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             onClick = { onNavigate(AppTab.DISCOVER) }
                         )
                         HeroTileButton(
@@ -162,11 +171,14 @@ fun ConceptScreen(
                             contentColor = Color.White,
                             subColor = Emerald300,
                             icon = Icons.Filled.Shield,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             onClick = { onNavigate(AppTab.TAKAFUL) }
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         HeroTileButton(
                             title = dict.tileSecondary,
                             subtitle = dict.tileSecondarySub,
@@ -174,7 +186,7 @@ fun ConceptScreen(
                             contentColor = Slate950,
                             subColor = Color(0xFF451A03),
                             icon = Icons.Filled.SwapHoriz,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             onClick = { onNavigate(AppTab.SECONDARY) }
                         )
                         HeroTileButton(
@@ -184,7 +196,7 @@ fun ConceptScreen(
                             contentColor = Color.White,
                             subColor = Emerald300,
                             icon = Icons.Filled.Handshake,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             onClick = { onNavigate(AppTab.TONTINE) }
                         )
                     }
@@ -192,15 +204,15 @@ fun ConceptScreen(
             }
         }
 
-        // Right Column Diaspora Mode Card
+        // Diaspora Mode Card
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -209,7 +221,7 @@ fun ConceptScreen(
                         Icon(
                             Icons.Filled.Public,
                             contentDescription = null,
-                            tint = Emerald600,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(8.dp).size(18.dp)
                         )
                     }
@@ -218,7 +230,7 @@ fun ConceptScreen(
                         text = dict.diasporaCardTag.uppercase(),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
-                        color = Emerald600
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -253,16 +265,19 @@ fun ConceptScreen(
                             border = BorderStroke(1.dp, if (active) Emerald700 else MaterialTheme.colorScheme.outline),
                             modifier = Modifier
                                 .weight(1f)
+                                .heightIn(min = 42.dp)
                                 .clickable { onSelectCurrency(code) }
                         ) {
-                            Text(
-                                text = label,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (active) Color.White else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(vertical = 10.dp).fillMaxWidth(),
-                                textAlign = TextAlign.Center
-                            )
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = label,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (active) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
@@ -271,7 +286,7 @@ fun ConceptScreen(
                     onClick = { onNavigate(AppTab.DIASPORA) },
                     colors = ButtonDefaults.buttonColors(containerColor = Slate900),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                 ) {
                     Text(dict.exploreDiaspora, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Spacer(modifier = Modifier.width(6.dp))
@@ -281,7 +296,7 @@ fun ConceptScreen(
                 OutlinedButton(
                     onClick = { onNavigate(AppTab.COMPLIANCE) },
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                 ) {
                     Icon(Icons.Filled.Gavel, contentDescription = null, tint = Emerald600, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
@@ -290,15 +305,21 @@ fun ConceptScreen(
             }
         }
 
-        // 4 KPI Cards (2x2 Grid)
+        // Uniform Equal-Height 2x2 KPI Cards
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KpiCard("${projects.size}", dict.kpiProjects, Emerald600, Modifier.weight(1f))
-                KpiCard("100%", dict.kpiSharia, Color(0xFF0EA5E9), Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                KpiCard("${projects.size}", dict.kpiProjects, Emerald600, Modifier.weight(1f).fillMaxHeight())
+                KpiCard("100%", dict.kpiSharia, Color(0xFF0EA5E9), Modifier.weight(1f).fillMaxHeight())
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KpiCard("0% Frais", dict.kpiDiaspora, Amber400, Modifier.weight(1f))
-                KpiCard("Notarié", dict.kpiEscrow, Emerald700, Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                KpiCard("0% Frais", dict.kpiDiaspora, Amber400, Modifier.weight(1f).fillMaxHeight())
+                KpiCard("Notarié", dict.kpiEscrow, MaterialTheme.colorScheme.primary, Modifier.weight(1f).fillMaxHeight())
             }
         }
 
@@ -318,27 +339,47 @@ private fun HeroTileButton(
     containerColor: Color,
     contentColor: Color,
     subColor: Color,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = containerColor,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
         modifier = modifier.clickable { onClick() }
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(18.dp))
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = contentColor.copy(alpha = 0.8f), modifier = Modifier.size(14.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = contentColor.copy(alpha = 0.85f), modifier = Modifier.size(14.dp))
             }
-            Text(title, color = contentColor, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-            Text(subtitle, color = subColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(modifier = Modifier.height(6.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    title,
+                    color = contentColor,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    subtitle,
+                    color = subColor,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -351,19 +392,25 @@ private fun KpiCard(value: String, label: String, accent: Color, modifier: Modif
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Text(
                 text = value,
-                fontSize = 20.sp,
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.Monospace,
-                color = accent
+                color = accent,
+                maxLines = 1
             )
             Text(
                 text = label,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

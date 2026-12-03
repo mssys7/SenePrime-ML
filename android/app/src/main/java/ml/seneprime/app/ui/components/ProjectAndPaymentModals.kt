@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -115,11 +117,13 @@ fun ProjectDetailDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(max = 680.dp)
                 .padding(14.dp)
+                .imePadding()
         ) {
             Column(
                 modifier = Modifier
@@ -378,7 +382,11 @@ fun InvestDialog(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().padding(16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 660.dp)
+                .padding(14.dp)
+                .imePadding()
         ) {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
@@ -506,7 +514,11 @@ fun PaymentDialog(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().padding(16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 680.dp)
+                .padding(14.dp)
+                .imePadding()
         ) {
             Column {
                 // Header
@@ -748,7 +760,11 @@ fun PhoneOtpDialog(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().padding(16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 640.dp)
+                .padding(14.dp)
+                .imePadding()
         ) {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
@@ -887,7 +903,10 @@ fun CertificatePreviewDialog(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = Color.White,
-            modifier = Modifier.fillMaxWidth().padding(14.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 680.dp)
+                .padding(14.dp)
         ) {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Row(

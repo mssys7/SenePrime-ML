@@ -6,10 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +42,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -57,6 +62,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -125,9 +131,19 @@ fun TakafulScreen(
                     OutlinedTextField(
                         value = donationText,
                         onValueChange = { v -> donationText = v.filter { it.isDigit() } },
-                        label = { Text("Contribution (FCFA)", color = Emerald300) },
+                        label = { Text("Contribution (FCFA)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            cursorColor = Amber400,
+                            focusedBorderColor = Emerald300,
+                            unfocusedBorderColor = Emerald300.copy(alpha = 0.45f),
+                            focusedLabelColor = Emerald300,
+                            unfocusedLabelColor = Emerald300
+                        ),
                         modifier = Modifier.weight(1f)
                     )
                     Button(
@@ -136,7 +152,8 @@ fun TakafulScreen(
                             if (amt > 0) onContribute(amt)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Amber400, contentColor = Slate950),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 50.dp)
                     ) {
                         Text("Contribuer", fontWeight = FontWeight.Black, fontSize = 12.sp)
                     }
@@ -353,7 +370,8 @@ fun TontineScreen(
                     Button(
                         onClick = { onNavigate(AppTab.PROFILE) },
                         colors = ButtonDefaults.buttonColors(containerColor = Rose600),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 44.dp)
                     ) {
                         Text("Compléter mon Profil KYC", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
@@ -361,11 +379,14 @@ fun TontineScreen(
             }
         }
 
-        // 3 Halal Pillars
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HalalMiniCard("0% Riba", "Sans intérêt", Modifier.weight(1f))
-            HalalMiniCard("Ujrah 2.5%", "Frais réels", Modifier.weight(1f))
-            HalalMiniCard("Garant", "Caution KYC", Modifier.weight(1f))
+        // 3 Halal Pillars (uniform height)
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            HalalMiniCard("0% Riba", "Sans intérêt", Modifier.weight(1f).fillMaxHeight())
+            HalalMiniCard("Ujrah 2.5%", "Frais réels", Modifier.weight(1f).fillMaxHeight())
+            HalalMiniCard("Garant", "Caution KYC", Modifier.weight(1f).fillMaxHeight())
         }
 
         Text("Cercles Actifs (${circles.size})", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -386,15 +407,21 @@ fun TontineScreen(
                             Text("${circle.region} · Organisateur : ${circle.creatorName}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text(circle.status, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Emerald600, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                            Text(
+                                circle.status,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
                         }
                     }
 
-                    Text("Objet : ${circle.targetIntrants}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Emerald700)
+                    Text("Objet : ${circle.targetIntrants}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Cotisation : ${formatCurrency(circle.monthlyContribution)}/mois", fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-                        Text("Tour ${circle.currentTurn}/${circle.totalMembers}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Emerald600)
+                        Text("Tour ${circle.currentTurn}/${circle.totalMembers}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                     LinearProgressIndicator(
                         progress = { progress },
@@ -407,12 +434,18 @@ fun TontineScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
                             onClick = { inspectCircle = circle },
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         ) {
                             Icon(Icons.Filled.People, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Voir ${circle.participants.size} membres", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                "Voir ${circle.participants.size} membres",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                         Button(
                             onClick = {
@@ -448,10 +481,10 @@ fun TontineScreen(
                             },
                             enabled = !joined,
                             colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         ) {
-                            Text(if (joined) "Inscrit ✓" else "Rejoindre", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(if (joined) "Inscrit ✓" else "Rejoindre", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
@@ -472,6 +505,7 @@ fun TontineScreen(
                     onValueChange = { newName = it },
                     label = { Text("Nom du Cercle (ex: Coopérative Kati)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -480,6 +514,7 @@ fun TontineScreen(
                         onValueChange = { newRegion = it },
                         label = { Text("Région") },
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
@@ -488,6 +523,7 @@ fun TontineScreen(
                         label = { Text("Mensualité (FCFA)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -496,6 +532,7 @@ fun TontineScreen(
                     onValueChange = { newIntrants = it },
                     label = { Text("Intrants ciblés (Semences, Motopompe...)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -522,7 +559,8 @@ fun TontineScreen(
                                 onShowToast("Tous les membres vérifiés démo sont déjà ajoutés.")
                             }
                         },
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 42.dp)
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
@@ -532,16 +570,16 @@ fun TontineScreen(
 
                 // Custom participant with required guarantor
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(value = pName, onValueChange = { pName = it }, label = { Text("Nom participant") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = pPhone, onValueChange = { pPhone = it }, label = { Text("Tél (+223...)") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = pName, onValueChange = { pName = it }, label = { Text("Nom participant") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = pPhone, onValueChange = { pPhone = it }, label = { Text("Tél (+223...)") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(value = pDoc, onValueChange = { pDoc = it }, label = { Text("N° CNI/Passeport") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = gName, onValueChange = { gName = it }, label = { Text("Nom Garant") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = pDoc, onValueChange = { pDoc = it }, label = { Text("N° CNI/Passeport") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = gName, onValueChange = { gName = it }, label = { Text("Nom Garant") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(value = gRel, onValueChange = { gRel = it }, label = { Text("Lien familial") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = gPhone, onValueChange = { gPhone = it }, label = { Text("Tél Garant") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = gRel, onValueChange = { gRel = it }, label = { Text("Lien familial") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = gPhone, onValueChange = { gPhone = it }, label = { Text("Tél Garant") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f))
                 }
                 Button(
                     onClick = {
@@ -565,7 +603,8 @@ fun TontineScreen(
                         pName = ""; pPhone = ""; pDoc = ""; gName = ""; gPhone = ""
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Slate900),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
                     Text("+ Ajouter ce Participant", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
@@ -611,8 +650,8 @@ fun TontineScreen(
                         onShowToast("Cercle Tontine \"${created.name}\" publié !")
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text("Publier le Cercle Tontine", fontWeight = FontWeight.Black, fontSize = 12.sp)
                 }
@@ -625,7 +664,7 @@ fun TontineScreen(
             Surface(
                 shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth().padding(16.dp)
+                modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp).padding(16.dp).imePadding()
             ) {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -647,7 +686,7 @@ fun TontineScreen(
                                     Icon(Icons.Filled.VerifiedUser, contentDescription = null, tint = Emerald600, modifier = Modifier.size(14.dp))
                                 }
                                 Text("${p.phone} · ${p.docId}", fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("Garant (${p.emergencyContact.relation}) : ${p.emergencyContact.name} · ${p.emergencyContact.phone}", fontSize = 10.sp, color = Emerald700, fontWeight = FontWeight.SemiBold)
+                                Text("Garant (${p.emergencyContact.relation}) : ${p.emergencyContact.name} · ${p.emergencyContact.phone}", fontSize = 10.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -665,9 +704,13 @@ private fun HalalMiniCard(title: String, sub: String, modifier: Modifier) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, fontWeight = FontWeight.Black, fontSize = 13.sp, color = Emerald600)
-            Text(sub, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(
+            modifier = Modifier.padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(title, fontWeight = FontWeight.Black, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Text(sub, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1)
         }
     }
 }

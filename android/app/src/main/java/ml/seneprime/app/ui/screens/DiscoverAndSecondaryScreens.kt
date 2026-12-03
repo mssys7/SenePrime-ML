@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -183,6 +185,11 @@ fun DiscoverScreen(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxWidth().height(185.dp)
                             )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .background(Brush.verticalGradient(listOf(Color.Transparent, Slate950.copy(alpha = 0.55f))))
+                            )
                             Surface(
                                 shape = CircleShape,
                                 color = Color.White.copy(alpha = 0.94f),
@@ -293,39 +300,39 @@ fun DiscoverScreen(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     onClick = { onOpenDetail(proj) },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(dict.detailsAndPhotos, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(dict.detailsAndPhotos, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Button(
                                     onClick = { if (!isFullyFunded) onOpenInvest(proj) },
                                     enabled = !isFullyFunded,
                                     colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Icon(Icons.Filled.TrendingUp, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(if (isFullyFunded) dict.funded100 else dict.invest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(if (isFullyFunded) dict.funded100 else dict.invest, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
 
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                                modifier = Modifier.fillMaxWidth().clickable { onLocateOnMap(proj.id) }
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp).clickable { onLocateOnMap(proj.id) }
                             ) {
                                 Row(
                                     modifier = Modifier.padding(10.dp),
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Filled.Navigation, contentDescription = null, tint = Emerald700, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Filled.Navigation, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(dict.locateOnMaps, color = Emerald700, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(dict.locateOnMaps, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -338,9 +345,9 @@ fun DiscoverScreen(
 
 @Composable
 private fun MetaCol(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, fontSize = 12.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Text(value, fontSize = 12.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
 
@@ -405,7 +412,7 @@ fun SecondaryMarketScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(l.projectName, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
                             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                                Text("${l.shares} part(s)", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Emerald600, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                                Text("${l.shares} part(s)", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp))
                             }
                         }
                         Text("Vendeur : ${l.sellerName} · ${l.region}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -418,7 +425,8 @@ fun SecondaryMarketScreen(
                             Button(
                                 onClick = { onBuyListing(l.id) },
                                 colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.heightIn(min = 44.dp)
                             ) {
                                 Text("Racheter", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
@@ -447,9 +455,10 @@ fun SecondaryMarketScreen(
                             border = BorderStroke(1.dp, if (selected) Emerald600 else MaterialTheme.colorScheme.outline),
                             modifier = Modifier.fillMaxWidth().clickable { selectedInvId = inv.id }
                         ) {
-                            Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(inv.projectName, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text("${inv.shares} part(s)", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Emerald600, fontWeight = FontWeight.Bold)
+                            Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(inv.projectName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("${inv.shares} part(s)", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -458,17 +467,19 @@ fun SecondaryMarketScreen(
                         OutlinedTextField(
                             value = sharesToSellText,
                             onValueChange = { v -> sharesToSellText = v.filter { it.isDigit() } },
-                            label = { Text("Nb parts (max ${activeInv.shares})") },
+                            label = { Text("Parts (max ${activeInv.shares})") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = askingPriceText,
                             onValueChange = { v -> askingPriceText = v.filter { it.isDigit() } },
-                            label = { Text("Prix/part (FCFA)") },
+                            label = { Text("Prix/part") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -481,7 +492,7 @@ fun SecondaryMarketScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Amber400, contentColor = Slate950),
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                     ) {
                         Text("Publier l'offre sur le Marché", fontWeight = FontWeight.Black, fontSize = 12.sp)
                     }
@@ -542,39 +553,54 @@ fun ShopScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
-                    Image(
-                        painter = painterResource(id = Formatters.resolveDrawable(item.imageKey)),
-                        contentDescription = item.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(155.dp)
-                    )
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(item.name, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                                Text(item.unit, color = Emerald600, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
-                            }
+                    Box(modifier = Modifier.fillMaxWidth().height(160.dp)) {
+                        Image(
+                            painter = painterResource(id = Formatters.resolveDrawable(item.imageKey)),
+                            contentDescription = item.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxWidth().height(160.dp)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, Slate950.copy(alpha = 0.5f))))
+                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
+                        ) {
+                            Text(
+                                item.unit,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
                         }
+                    }
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(item.name, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         Text("Fermier : ${item.projectName}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(formatCurrency(item.price), fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = Emerald600)
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(formatCurrency(item.price), fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 IconButton(
                                     onClick = { qtyMap[item.id] = max(1, qty - 1) },
-                                    modifier = Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+                                    modifier = Modifier.size(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
                                 ) {
-                                    Icon(Icons.Filled.Remove, contentDescription = "Moins", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.Remove, contentDescription = "Moins", modifier = Modifier.size(17.dp))
                                 }
-                                Text("$qty", fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
+                                Text("$qty", fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
                                 IconButton(
                                     onClick = { qtyMap[item.id] = min(25, qty + 1) },
-                                    modifier = Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+                                    modifier = Modifier.size(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
                                 ) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Plus", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.Add, contentDescription = "Plus", modifier = Modifier.size(17.dp))
                                 }
                             }
                         }
@@ -582,7 +608,7 @@ fun ShopScreen(
                             onClick = { onPlaceOrder(item, qty, deliveryMode) },
                             colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
                             shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                         ) {
                             Text("Pré-commander ($qty · ${formatCurrency(qty * item.price)})", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }

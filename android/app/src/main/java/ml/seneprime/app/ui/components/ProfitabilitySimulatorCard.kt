@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -109,7 +112,7 @@ fun ProfitabilitySimulatorCard(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.Calculate, contentDescription = null, tint = Emerald600, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Filled.Calculate, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Simulateur Financier Dynamique",
@@ -171,7 +174,10 @@ fun ProfitabilitySimulatorCard(
             // 2-col project picker
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 projects.chunked(2).forEach { pair ->
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         pair.forEach { proj ->
                             val selected = proj.id == selectedProj.id
                             Surface(
@@ -183,6 +189,7 @@ fun ProfitabilitySimulatorCard(
                                 ),
                                 modifier = Modifier
                                     .weight(1f)
+                                    .fillMaxHeight()
                                     .clickable { selectedProjectId = proj.id }
                             ) {
                                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -190,7 +197,7 @@ fun ProfitabilitySimulatorCard(
                                         text = proj.category.uppercase(),
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = proj.name,
@@ -198,7 +205,7 @@ fun ProfitabilitySimulatorCard(
                                         fontWeight = FontWeight.ExtraBold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                     )
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -209,12 +216,12 @@ fun ProfitabilitySimulatorCard(
                                             fontSize = 11.sp,
                                             fontFamily = FontFamily.Monospace,
                                             fontWeight = FontWeight.Black,
-                                            color = Emerald600
+                                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
                                         )
                                         Text(
                                             text = "${proj.durationMonths} mois",
                                             fontSize = 10.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -321,7 +328,7 @@ fun ProfitabilitySimulatorCard(
                 border = BorderStroke(1.dp, Emerald600.copy(alpha = 0.35f))
             ) {
                 Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(Icons.Filled.Shield, contentDescription = null, tint = Emerald700, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
                     Column {
                         Text("Garantie & Séquestre UEMOA :", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(
@@ -404,7 +411,7 @@ fun ProfitabilitySimulatorCard(
                         onClick = { onSelectInvestment(selectedProj.id, calculatedShares) },
                         colors = ButtonDefaults.buttonColors(containerColor = Amber400, contentColor = Slate950),
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Text(
                             text = "Souscrire ($calculatedShares Part${if (calculatedShares > 1) "s" else ""})",

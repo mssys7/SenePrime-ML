@@ -167,7 +167,7 @@ fun WeatherNdviCard(projectId: String) {
                                         text = "Santé : ${weather.ndviStatus}",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Emerald600,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
                                 }
@@ -354,11 +354,11 @@ fun ParcelTimelapseCard(projectId: String) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.clickable { selectedIdx = (selectedIdx - 1 + phases.size) % phases.size }
                     ) {
-                        Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.ChevronLeft, contentDescription = null, modifier = Modifier.size(16.dp))
                             Text("Précédent", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -368,16 +368,16 @@ fun ParcelTimelapseCard(projectId: String) {
                         text = "Jalon ${selectedIdx + 1} / ${phases.size}",
                         fontSize = 11.sp,
                         fontFamily = FontFamily.Monospace,
-                        color = Emerald600,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
 
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.clickable { selectedIdx = (selectedIdx + 1) % phases.size }
                     ) {
-                        Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("Suivant", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Icon(Icons.Filled.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp))
                         }

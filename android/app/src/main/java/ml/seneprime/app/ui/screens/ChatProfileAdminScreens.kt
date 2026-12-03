@@ -8,10 +8,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ml.seneprime.app.model.AdminSubTab
@@ -172,7 +176,7 @@ fun ChatScreen(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.clickable { onSendMessage(prompt) }
                         ) {
-                            Text(prompt, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Emerald700, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                            Text(prompt, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp))
                         }
                     }
                 }
@@ -183,12 +187,13 @@ fun ChatScreen(
                         onValueChange = { inputText = it },
                         placeholder = { Text("Posez votre question...", fontSize = 12.sp) },
                         singleLine = true,
+                        shape = RoundedCornerShape(22.dp),
                         modifier = Modifier.weight(1f)
                     )
                     Surface(
                         shape = CircleShape,
                         color = Emerald600,
-                        modifier = Modifier.size(44.dp).clickable {
+                        modifier = Modifier.size(48.dp).clickable {
                             if (inputText.isNotBlank()) {
                                 onSendMessage(inputText)
                                 inputText = ""
@@ -196,7 +201,7 @@ fun ChatScreen(
                         }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Envoyer", tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Envoyer", tint = Color.White, modifier = Modifier.size(19.dp))
                         }
                     }
                 }
@@ -247,13 +252,15 @@ fun ProfileScreen(
                     listOf("Investisseur", "Promoteur").forEach { role ->
                         val act = persisted.userRole == role
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = if (act) Emerald600 else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.weight(1f).clickable {
+                            modifier = Modifier.weight(1f).heightIn(min = 42.dp).clickable {
                                 onUpdateFields(role, null, null, null, null, null, null, null, null, null)
                             }
                         ) {
-                            Text(role, color = if (act) Color.White else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(role, color = if (act) Color.White else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }
@@ -263,13 +270,16 @@ fun ProfileScreen(
                     onValueChange = { onUpdateFields(null, it, null, null, null, null, null, null, null, null) },
                     label = { Text("Nom Complet") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = persisted.userEmail,
                     onValueChange = { onUpdateFields(null, null, it, null, null, null, null, null, null, null) },
                     label = { Text("Adresse Email") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -278,14 +288,20 @@ fun ProfileScreen(
                     OutlinedTextField(
                         value = persisted.userPhone,
                         onValueChange = { onUpdateFields(null, null, null, it, null, null, null, null, null, null) },
-                        label = { Text("Téléphone (${persisted.userPhoneCountry})") },
+                        label = { Text("Tél (${persisted.userPhoneCountry.substringBefore(" ")})") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     Button(
                         onClick = onOpenOtpModal,
-                        colors = ButtonDefaults.buttonColors(containerColor = if (persisted.userPhoneVerified) Emerald700 else Amber400),
-                        shape = RoundedCornerShape(10.dp)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (persisted.userPhoneVerified) Emerald700 else Amber400,
+                            contentColor = if (persisted.userPhoneVerified) Color.White else Slate950
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 50.dp)
                     ) {
                         Icon(Icons.Filled.PhoneAndroid, contentDescription = null, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(4.dp))
@@ -298,6 +314,7 @@ fun ProfileScreen(
                     onValueChange = { onUpdateFields(null, null, null, null, it, null, null, null, null, null) },
                     label = { Text("Entité / Résidence") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
@@ -305,6 +322,7 @@ fun ProfileScreen(
                     onValueChange = { onUpdateFields(null, null, null, null, null, it, null, null, null, null) },
                     label = { Text("N° Pièce d'Identité (CNI / Passeport)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (persisted.userRole == "Promoteur") {
@@ -313,17 +331,19 @@ fun ProfileScreen(
                         onValueChange = { onUpdateFields(null, null, null, null, null, null, it, null, null, null) },
                         label = { Text("N° RCCM Entreprise / Coopérative") },
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Text("Garant Familial / Personne à Prévenir (Obligatoire Tontine)", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = Emerald600)
+                Text("Garant Familial (Obligatoire Tontine)", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(
                     value = persisted.emergencyName,
                     onValueChange = { onUpdateFields(null, null, null, null, null, null, null, it, null, null) },
                     label = { Text("Nom du Garant") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -332,13 +352,16 @@ fun ProfileScreen(
                         onValueChange = { onUpdateFields(null, null, null, null, null, null, null, null, it, null) },
                         label = { Text("Lien familial") },
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
                         value = persisted.emergencyPhone,
                         onValueChange = { onUpdateFields(null, null, null, null, null, null, null, null, null, it) },
                         label = { Text("Tél Garant") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -346,8 +369,8 @@ fun ProfileScreen(
                 Button(
                     onClick = onSubmitKyc,
                     colors = ButtonDefaults.buttonColors(containerColor = Emerald600),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text("Enregistrer & Soumettre pour Agrément KYC", fontWeight = FontWeight.Black, fontSize = 12.sp)
                 }
@@ -411,18 +434,18 @@ fun AdminScreen(
 
         when (subTab) {
             AdminSubTab.OVERVIEW -> {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AdminStat("${persisted.projects.size}", "Projets Actifs", Modifier.weight(1f))
-                    AdminStat(formatCurrency(totalCapitalEngaged), "Capital Suivi", Modifier.weight(1f))
+                Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AdminStat("${persisted.projects.size}", "Projets Actifs", Modifier.weight(1f).fillMaxHeight())
+                    AdminStat(formatCurrency(totalCapitalEngaged), "Capital Suivi", Modifier.weight(1f).fillMaxHeight())
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AdminStat("${persisted.platformUsers.size}", "Comptes KYC", Modifier.weight(1f))
-                    AdminStat("${persisted.tontineCircles.size}", "Cercles Tontine", Modifier.weight(1f))
+                Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AdminStat("${persisted.platformUsers.size}", "Comptes KYC", Modifier.weight(1f).fillMaxHeight())
+                    AdminStat("${persisted.tontineCircles.size}", "Cercles Tontine", Modifier.weight(1f).fillMaxHeight())
                 }
                 OutlinedButton(
                     onClick = onResetDemo,
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
@@ -591,8 +614,16 @@ private fun AdminStat(value: String, label: String, modifier: Modifier) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Text(value, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = Emerald600)
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                value,
+                fontWeight = FontWeight.Black,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
         }
     }
